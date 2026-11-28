@@ -174,10 +174,11 @@ python python/loan_prediction_fairness_report.py \
   --truth validation_truth.csv \
   --predictions validation_predictions.csv \
   --group-columns Gender Education Property_Area \
+  --reference-values Gender=Male Education=Graduate \
   --output reports/fairness_report.json
 ```
 
-The report compares accuracy, precision, recall, F1, error rate, actual positive rate, and predicted positive rate for each requested subgroup. It also records accuracy and predicted-positive-rate gaps relative to the overall sample. This is a descriptive diagnostic for model development, not a legal fairness certification; investigate small groups and domain context before drawing conclusions.
+The report compares accuracy, precision, recall, F1, error rate, actual positive rate, and predicted positive rate for each requested subgroup. It also records accuracy and predicted-positive-rate gaps relative to the overall sample, plus **statistical parity difference (SPD)** and **disparate impact (DI)** relative to each group’s reference value. Use `GROUP=VALUE` syntax for explicit reference categories; if omitted, the category with the highest predicted positive rate is selected and recorded. This is a descriptive diagnostic for model development, not a legal fairness certification; investigate small groups and domain context before drawing conclusions.
 
 ## API and usage documentation
 

@@ -226,14 +226,15 @@ python python/loan_prediction_fairness_report.py \
   --truth validation_truth.csv \
   --predictions validation_predictions.csv \
   --group-columns Gender Education Property_Area \
+  --reference-values Gender=Male Education=Graduate \
   --output reports/fairness_report.json
 ```
 
 ### Arguments and output
 
-`--truth` and `--predictions` accept CSV or JSON files. `--truth-column` and `--prediction-column` default to `Loan_Status`. `--group-columns` accepts one or more columns and defaults to `Gender`, `Education`, and `Property_Area`. Missing group values are represented as `<missing>`.
+`--truth` and `--predictions` accept CSV or JSON files. `--truth-column` and `--prediction-column` default to `Loan_Status`. `--group-columns` accepts one or more columns and defaults to `Gender`, `Education`, and `Property_Area`. Missing group values are represented as `<missing>`. `--reference-values` accepts zero or more `GROUP=VALUE` pairs. If a group has no explicit reference, the category with the highest predicted positive rate is selected automatically and included in `reference_values` in the output.
 
-The JSON output includes an `overall` row and a `groups` array. Each subgroup row contains `rows`, actual and predicted positive rates, accuracy, precision, recall, F1, error rate, `accuracy_gap_vs_overall`, and `predicted_positive_rate_gap_vs_overall`. These are model-monitoring diagnostics, not legal or policy conclusions. Check sample sizes, confidence intervals, data quality, and applicable fairness requirements before using the results in a decision process.
+The JSON output includes an `overall` row and a `groups` array. Each subgroup row contains `rows`, actual and predicted positive rates, accuracy, precision, recall, F1, error rate, `accuracy_gap_vs_overall`, and `predicted_positive_rate_gap_vs_overall`. It also contains `reference_value`, **statistical parity difference** (`subgroup predicted-positive rate - reference predicted-positive rate`), and **disparate impact** (`subgroup predicted-positive rate / reference predicted-positive rate`). A reference subgroup has SPD `0.0` and DI `1.0`; DI is `null` when the reference predicted-positive rate is zero. These are model-monitoring diagnostics, not legal or policy conclusions. Check sample sizes, confidence intervals, data quality, and applicable fairness requirements before using the results in a decision process.
 
 ---
 

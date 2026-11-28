@@ -21,6 +21,26 @@ def test_subgroup_report_contains_overall_and_group_gaps(loan_train: pd.DataFram
     assert set(report["group_columns"]) == {"Gender", "Education"}
     assert len(report["groups"]) >= 4
     assert all("accuracy_gap_vs_overall" in row for row in report["groups"])
+    assert all("statistical_parity_difference" in row for row in report["groups"])
+    assert all("disparate_impact" in row for row in report["groups"])
+
+
+def test_subgroup_report_uses_explicit_reference_for_spd_and_di(loan_train: pd.DataFrame) -> None:
+    predictions = loan_train[["Loan_Status"]].copy()
+    predictions.loc[loan_train["Gender"] == "Female", "Loan_Status"] = "N"
+    report = fairness.subgroup_report(
+        loan_train,
+        predictions,
+        group_columns=["Gender"],
+        reference_values={"Gender": "Male"},
+    )
+    female = next(row for row in report["groups"] if row["value"] == "Female")
+    male = next(row for row in report["groups"] if row["value"] == "Male")
+    assert report["reference_values"] == {"Gender": "Male"}
+    assert female["statistical_parity_difference"] == -0.75
+    assert female["disparate_impact"] == 0.0
+    assert male["statistical_parity_difference"] == 0.0
+    assert male["disparate_impact"] == 1.0
 
 
 def test_subgroup_report_labels_missing_group_values(loan_train: pd.DataFrame) -> None:
