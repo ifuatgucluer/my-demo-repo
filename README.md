@@ -25,7 +25,8 @@ A reproducible machine-learning toolkit for the Analytics Vidhya Loan Prediction
 │   ├── loan_prediction_inference.py
 │   ├── loan_prediction_model_comparison.py
 │   ├── loan_prediction_preprocess.py
-│   └── loan_prediction_feature_engineered_solution.py
+│   ├── loan_prediction_feature_engineered_solution.py
+│   └── loan_prediction_fairness_report.py
 ├── examples/drift_sample/
 │   ├── train.csv
 │   └── test.csv
@@ -166,6 +167,18 @@ python python/evaluation.py \
 
 The evaluation report includes accuracy, precision, recall, F1, confusion matrix, per-class metrics, and ROC-AUC when `approval_probability` is available.
 
+## 9. Inspect subgroup performance
+
+```bash
+python python/loan_prediction_fairness_report.py \
+  --truth validation_truth.csv \
+  --predictions validation_predictions.csv \
+  --group-columns Gender Education Property_Area \
+  --output reports/fairness_report.json
+```
+
+The report compares accuracy, precision, recall, F1, error rate, actual positive rate, and predicted positive rate for each requested subgroup. It also records accuracy and predicted-positive-rate gaps relative to the overall sample. This is a descriptive diagnostic for model development, not a legal fairness certification; investigate small groups and domain context before drawing conclusions.
+
 ## API and usage documentation
 
 Detailed command-line arguments, output schemas, data contracts, drift thresholds, and examples for every Python script are available in [`docs/API.md`](docs/API.md).
@@ -179,9 +192,9 @@ pip install -r requirements-dev.txt
 pytest
 ```
 
-The tests cover label normalization, CSV/JSON loading, metric reports, drift calculations, audit charts, leakage-safe preprocessing, threshold analysis, feature engineering, model pipeline construction, reusable inference predictions, CLI validation errors, single-class evaluation, unseen categories, constant/missing drift values, and train/predict round trips. Temporary files are created through pytest fixtures, so the suite does not modify repository data.
+The tests cover label normalization, CSV/JSON loading, metric reports, drift calculations, audit charts, leakage-safe preprocessing, threshold analysis, feature engineering, model pipeline construction, reusable inference predictions, subgroup fairness diagnostics, CLI validation errors, single-class evaluation, unseen categories, constant/missing drift values, and train/predict round trips. Temporary files are created through pytest fixtures, so the suite does not modify repository data.
 
-The repository contains both the core test suite and an additional edge-case suite. Run `pytest` to execute all tests; the suite currently contains 23 tests.
+The repository contains core, edge-case, and subgroup-analysis tests. Run `pytest` to execute all tests.
 
 ### GitHub Actions CI/CD
 

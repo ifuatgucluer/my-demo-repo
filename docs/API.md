@@ -213,6 +213,30 @@ The JSON report contains row count, accuracy, precision, recall, F1, confusion m
 
 ---
 
+## `loan_prediction_fairness_report.py`
+
+### Purpose
+
+Produces descriptive subgroup diagnostics for labeled loan predictions. The utility compares model quality and positive prediction rates across values of applicant attributes, making it easier to identify performance gaps that an overall score can hide.
+
+### Command
+
+```bash
+python python/loan_prediction_fairness_report.py \
+  --truth validation_truth.csv \
+  --predictions validation_predictions.csv \
+  --group-columns Gender Education Property_Area \
+  --output reports/fairness_report.json
+```
+
+### Arguments and output
+
+`--truth` and `--predictions` accept CSV or JSON files. `--truth-column` and `--prediction-column` default to `Loan_Status`. `--group-columns` accepts one or more columns and defaults to `Gender`, `Education`, and `Property_Area`. Missing group values are represented as `<missing>`.
+
+The JSON output includes an `overall` row and a `groups` array. Each subgroup row contains `rows`, actual and predicted positive rates, accuracy, precision, recall, F1, error rate, `accuracy_gap_vs_overall`, and `predicted_positive_rate_gap_vs_overall`. These are model-monitoring diagnostics, not legal or policy conclusions. Check sample sizes, confidence intervals, data quality, and applicable fairness requirements before using the results in a decision process.
+
+---
+
 ## Reproducibility notes
 
 Use the same source data, Python package versions, and command arguments when comparing results. Competition leaderboard scores may differ from local metrics because the evaluation labels are hidden. These scripts are educational examples and should not be used as the sole basis for lending decisions.
