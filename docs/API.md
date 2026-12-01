@@ -263,6 +263,31 @@ Calibration should be evaluated on an independent validation or test set. A mode
 
 ---
 
+## `loan_prediction_counterfactual.py`
+
+### Purpose
+
+Generates local, AI-oriented counterfactual explanations from a saved inference artifact. For an applicant below a target probability threshold, it searches bounded changes to one or two features and returns scenarios that cross the threshold with the fewest changed features.
+
+### Command
+
+```bash
+python python/loan_prediction_counterfactual.py \
+  --model artifacts/loan_model.joblib \
+  --input applicant.json \
+  --threshold 0.5 \
+  --max-changes 2 \
+  --explanation-method shap \
+  --max-scenarios 5 \
+  --output reports/counterfactual_explanations.json
+```
+
+### Output and safety notes
+
+Install the optional dependency with `pip install -r requirements-explainability.txt`. The default `--explanation-method none` path does not import SHAP. With `--explanation-method shap`, the JSON object also includes `explanation.method`, `base_value`, `model_output`, and ranked `feature_contributions` containing each feature’s local SHAP value. The output otherwise contains the current probability and status, target probability, and ranked `scenarios`. Each scenario contains `changes`, the resulting probability, probability gain, changed features, and a distance equal to the number of changed features. Numeric alternatives are local perturbations of the input; categorical alternatives come from the saved encoder where available. The search is intentionally bounded and model-specific: it does not prove causality, feasibility, or approval eligibility. Do not use it to recommend changes to protected attributes, and validate any action with domain, fairness, and regulatory review.
+
+---
+
 ## Reproducibility notes
 
 Use the same source data, Python package versions, and command arguments when comparing results. Competition leaderboard scores may differ from local metrics because the evaluation labels are hidden. These scripts are educational examples and should not be used as the sole basis for lending decisions.

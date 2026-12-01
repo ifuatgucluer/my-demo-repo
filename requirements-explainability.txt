@@ -1,0 +1,2 @@
+# Optional local explainability dependency for loan_prediction_counterfactual.py
+shap>=0.45

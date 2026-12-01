@@ -27,7 +27,8 @@ A reproducible machine-learning toolkit for the Analytics Vidhya Loan Prediction
 │   ├── loan_prediction_preprocess.py
 │   ├── loan_prediction_feature_engineered_solution.py
 │   ├── loan_prediction_fairness_report.py
-│   └── loan_prediction_calibration.py
+│   ├── loan_prediction_calibration.py
+│   └── loan_prediction_counterfactual.py
 ├── examples/drift_sample/
 │   ├── train.csv
 │   └── test.csv
@@ -193,6 +194,26 @@ python python/loan_prediction_calibration.py \
 ```
 
 The calibration report contains Brier score, log loss, expected calibration error (ECE), and fixed-width reliability bins. Each bin compares the mean predicted probability with the observed positive rate. Lower Brier score, log loss, and ECE generally indicate better-calibrated probabilities; calibration should be checked on an independent validation set rather than the training data.
+
+## 11. Generate AI-oriented counterfactual explanations
+
+```bash
+python python/loan_prediction_counterfactual.py \
+  --model artifacts/loan_model.joblib \
+  --input applicant.json \
+  --threshold 0.5 \
+  --max-changes 2 \
+  --explanation-method shap \
+  --output reports/counterfactual_explanations.json
+```
+
+Install the optional SHAP dependency when local feature attributions are needed:
+
+```bash
+pip install -r requirements-explainability.txt
+```
+
+The tool searches bounded one- and two-feature what-if scenarios and returns the smallest changes that cross the requested approval-probability threshold. With `--explanation-method shap`, it also reports the SHAP base value, model output, and ranked local feature contributions for the applicant. Numeric features receive local perturbations; categorical alternatives are read from the saved one-hot encoder when available. These are model explanations, not promises of approval or recommendations to change protected characteristics. Review feasibility, causality, fairness, and lending regulations before acting on any scenario.
 
 ## API and usage documentation
 
