@@ -203,10 +203,17 @@ python python/loan_prediction_counterfactual.py \
   --input applicant.json \
   --threshold 0.5 \
   --max-changes 2 \
+  --explanation-method shap \
   --output reports/counterfactual_explanations.json
 ```
 
-The tool searches bounded one- and two-feature what-if scenarios and returns the smallest changes that cross the requested approval-probability threshold. Numeric features receive local perturbations; categorical alternatives are read from the saved one-hot encoder when available. These are model explanations, not promises of approval or recommendations to change protected characteristics. Review feasibility, causality, fairness, and lending regulations before acting on any scenario.
+Install the optional SHAP dependency when local feature attributions are needed:
+
+```bash
+pip install -r requirements-explainability.txt
+```
+
+The tool searches bounded one- and two-feature what-if scenarios and returns the smallest changes that cross the requested approval-probability threshold. With `--explanation-method shap`, it also reports the SHAP base value, model output, and ranked local feature contributions for the applicant. Numeric features receive local perturbations; categorical alternatives are read from the saved one-hot encoder when available. These are model explanations, not promises of approval or recommendations to change protected characteristics. Review feasibility, causality, fairness, and lending regulations before acting on any scenario.
 
 ## API and usage documentation
 

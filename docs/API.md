@@ -277,13 +277,14 @@ python python/loan_prediction_counterfactual.py \
   --input applicant.json \
   --threshold 0.5 \
   --max-changes 2 \
+  --explanation-method shap \
   --max-scenarios 5 \
   --output reports/counterfactual_explanations.json
 ```
 
 ### Output and safety notes
 
-The output is a JSON array with the current probability and status, target probability, and ranked `scenarios`. Each scenario contains `changes`, the resulting probability, probability gain, changed features, and a distance equal to the number of changed features. Numeric alternatives are local perturbations of the input; categorical alternatives come from the saved encoder where available. The search is intentionally bounded and model-specific: it does not prove causality, feasibility, or approval eligibility. Do not use it to recommend changes to protected attributes, and validate any action with domain, fairness, and regulatory review.
+Install the optional dependency with `pip install -r requirements-explainability.txt`. The default `--explanation-method none` path does not import SHAP. With `--explanation-method shap`, the JSON object also includes `explanation.method`, `base_value`, `model_output`, and ranked `feature_contributions` containing each feature’s local SHAP value. The output otherwise contains the current probability and status, target probability, and ranked `scenarios`. Each scenario contains `changes`, the resulting probability, probability gain, changed features, and a distance equal to the number of changed features. Numeric alternatives are local perturbations of the input; categorical alternatives come from the saved encoder where available. The search is intentionally bounded and model-specific: it does not prove causality, feasibility, or approval eligibility. Do not use it to recommend changes to protected attributes, and validate any action with domain, fairness, and regulatory review.
 
 ---
 
