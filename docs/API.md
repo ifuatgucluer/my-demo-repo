@@ -238,6 +238,31 @@ The JSON output includes an `overall` row and a `groups` array. Each subgroup ro
 
 ---
 
+## `loan_prediction_calibration.py`
+
+### Purpose
+
+Checks whether predicted approval probabilities match observed outcomes. This is useful when the probability itself will drive review prioritization, pricing, or threshold decisions rather than only the final `Y`/`N` class.
+
+### Command
+
+```bash
+python python/loan_prediction_calibration.py \
+  --truth validation_truth.csv \
+  --predictions validation_predictions.csv \
+  --probability-column approval_probability \
+  --bins 10 \
+  --output reports/calibration_report.json
+```
+
+### Output
+
+The JSON report includes `brier_score`, `log_loss`, `expected_calibration_error`, and a `bins` array. Each fixed-width bin contains its probability range, row count, mean predicted probability, observed positive rate, and absolute calibration gap. Brier score, log loss, and ECE are lower-is-better measures. Empty bins are retained with `null` statistics. Probability values must be numeric and between `0` and `1`.
+
+Calibration should be evaluated on an independent validation or test set. A model can have good ranking metrics such as ROC-AUC while still producing poorly calibrated probabilities.
+
+---
+
 ## Reproducibility notes
 
 Use the same source data, Python package versions, and command arguments when comparing results. Competition leaderboard scores may differ from local metrics because the evaluation labels are hidden. These scripts are educational examples and should not be used as the sole basis for lending decisions.

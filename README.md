@@ -26,7 +26,8 @@ A reproducible machine-learning toolkit for the Analytics Vidhya Loan Prediction
 │   ├── loan_prediction_model_comparison.py
 │   ├── loan_prediction_preprocess.py
 │   ├── loan_prediction_feature_engineered_solution.py
-│   └── loan_prediction_fairness_report.py
+│   ├── loan_prediction_fairness_report.py
+│   └── loan_prediction_calibration.py
 ├── examples/drift_sample/
 │   ├── train.csv
 │   └── test.csv
@@ -179,6 +180,19 @@ python python/loan_prediction_fairness_report.py \
 ```
 
 The report compares accuracy, precision, recall, F1, error rate, actual positive rate, and predicted positive rate for each requested subgroup. It also records accuracy and predicted-positive-rate gaps relative to the overall sample, plus **statistical parity difference (SPD)** and **disparate impact (DI)** relative to each group’s reference value. Use `GROUP=VALUE` syntax for explicit reference categories; if omitted, the category with the highest predicted positive rate is selected and recorded. This is a descriptive diagnostic for model development, not a legal fairness certification; investigate small groups and domain context before drawing conclusions.
+
+## 10. Check probability calibration
+
+```bash
+python python/loan_prediction_calibration.py \
+  --truth validation_truth.csv \
+  --predictions validation_predictions.csv \
+  --probability-column approval_probability \
+  --bins 10 \
+  --output reports/calibration_report.json
+```
+
+The calibration report contains Brier score, log loss, expected calibration error (ECE), and fixed-width reliability bins. Each bin compares the mean predicted probability with the observed positive rate. Lower Brier score, log loss, and ECE generally indicate better-calibrated probabilities; calibration should be checked on an independent validation set rather than the training data.
 
 ## API and usage documentation
 
