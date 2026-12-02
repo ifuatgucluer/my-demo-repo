@@ -57,3 +57,58 @@ def test_daily_budget_sample_is_json_serializable() -> None:
     assert report["currency"] == "TRY"
     assert "risk" in report and "assumptions" in report
     json.dumps(report)
+
+
+def test_zero_income_and_no_essential_costs_are_reported_without_division_errors() -> None:
+    report = analyze_budget({
+        "income": [],
+        "expenses": [{"category": "gift", "amount": 0}],
+        "debts": [],
+        "emergency_fund": 0,
+    })
+    assert report["monthly_income"] == 0
+    assert report["monthly_surplus"] == 0
+    assert report["savings_rate"] is None
+    assert report["emergency_runway_months"] is None
+    assert report["risk"]["level"] == "high"
+    assert any(alert["code"] == "NO_INCOME" for alert in report["risk"]["alerts"])
+
+
+def test_threshold_boundaries_do_not_create_false_positive_alerts() -> None:
+    report = analyze_budget({
+        "income": [{"amount": 10000}],
+        "expenses": [
+            {"category": "essential", "amount": 6000, "essential": True},
+            {"category": "planned", "amount": 500},
+        ],
+        "debts": [{"monthly_payment": 3500}],
+        "category_budgets": {"planned": 500},
+        "emergency_fund": 18000,
+    })
+    assert report["savings_rate"] == 0
+    assert report["category_overspending"] == []
+    assert not any(alert["code"] == "DEBT_PRESSURE" for alert in report["risk"]["alerts"])
+    assert not any(alert["code"] == "CATEGORY_OVERSPEND" for alert in report["risk"]["alerts"])
+
+
+def test_negative_debt_payment_is_rejected() -> None:
+    with pytest.raises(ValueError, match="cannot be negative"):
+        analyze_budget({"income": [{"amount": 1000}], "debts": [{"monthly_payment": -1}]})
+
+
+def test_multiple_income_sources_and_repeated_categories_are_aggregated() -> None:
+    report = analyze_budget({
+        "income": [{"amount": 1500}, {"amount": 500}],
+        "expenses": [
+            {"category": "food", "amount": 100},
+            {"category": "food", "amount": 250, "recurring": True},
+        ],
+        "debts": [{"monthly_payment": 100}],
+        "category_budgets": {"food": 350},
+        "emergency_fund": 1000,
+    })
+    assert report["monthly_income"] == 2000
+    assert report["category_totals"] == {"food": 350}
+    assert report["category_overspending"] == []
+    assert report["recurring_subscriptions"] == 250
+    assert report["monthly_surplus"] == 1550
