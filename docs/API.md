@@ -303,6 +303,26 @@ The question bank requires `id`, `topic`, `prompt`, and a `difficulty` value bet
 
 ---
 
+## `ai_spaced_repetition_scheduler.py`
+
+### Purpose
+
+Converts answer history into an explainable spaced-repetition plan. Accuracy, latest answer, and question difficulty determine a conservative initial interval; a recent error resets the topic to next-day retrieval, while stable mastery receives longer intervals. Harder material is capped at a shorter interval.
+
+### Command
+
+```bash
+python python/ai_spaced_repetition_scheduler.py \
+  --history examples/answer_history.json \
+  --start-date 2026-12-02 \
+  --horizon-days 14 \
+  --output reports/spaced_repetition_schedule.json
+```
+
+Each history record requires `topic`, boolean-like `correct`, and numeric `difficulty` between `0` and `1`. The JSON output includes per-topic `accuracy`, `average_difficulty`, `last_answer_correct`, `initial_interval_days`, `review_dates`, and a human-readable `reason`, plus a date-grouped `calendar`. This is a planning heuristic, not a guarantee of retention or a replacement for teacher-led assessment.
+
+---
+
 ## `loan_prediction_counterfactual.py`
 
 ### Purpose

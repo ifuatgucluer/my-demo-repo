@@ -30,7 +30,8 @@ A reproducible machine-learning toolkit for the Analytics Vidhya Loan Prediction
 │   ├── loan_prediction_calibration.py
 │   ├── loan_prediction_counterfactual.py
 │   ├── ai_adaptive_quiz_engine.py
-│   └── ai_quiz_quality_analyzer.py
+│   ├── ai_quiz_quality_analyzer.py
+│   └── ai_spaced_repetition_scheduler.py
 ├── examples/drift_sample/
 │   ├── train.csv
 │   └── test.csv
@@ -239,6 +240,18 @@ python python/ai_quiz_quality_analyzer.py \
 ```
 
 This analyzer uses TF-IDF cosine similarity to identify repeated or near-duplicate question prompts, then reports topic balance, valid difficulty statistics, duplicate IDs, missing metadata, short prompts, insufficient options, and out-of-range difficulty values. It is a transparent AI-assisted quality gate for competition question banks; it does not verify factual correctness, ambiguity, or curriculum alignment, so subject-matter review remains required.
+
+## 14. Create an AI spaced-repetition schedule
+
+```bash
+python python/ai_spaced_repetition_scheduler.py \
+  --history examples/answer_history.json \
+  --start-date 2026-12-02 \
+  --horizon-days 14 \
+  --output reports/spaced_repetition_schedule.json
+```
+
+This scheduler converts topic accuracy, latest answer, and difficulty into conservative review intervals. A recent error resets a topic to next-day retrieval; stable mastery receives longer intervals, with harder topics getting a shorter ceiling. The JSON output contains per-topic review cards and a day-by-day calendar, making the learning-coach report actionable without an external AI service.
 
 ## API and usage documentation
 
