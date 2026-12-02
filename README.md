@@ -28,7 +28,8 @@ A reproducible machine-learning toolkit for the Analytics Vidhya Loan Prediction
 │   ├── loan_prediction_feature_engineered_solution.py
 │   ├── loan_prediction_fairness_report.py
 │   ├── loan_prediction_calibration.py
-│   └── loan_prediction_counterfactual.py
+│   ├── loan_prediction_counterfactual.py
+│   └── ai_adaptive_quiz_engine.py
 ├── examples/drift_sample/
 │   ├── train.csv
 │   └── test.csv
@@ -214,6 +215,18 @@ pip install -r requirements-explainability.txt
 ```
 
 The tool searches bounded one- and two-feature what-if scenarios and returns the smallest changes that cross the requested approval-probability threshold. With `--explanation-method shap`, it also reports the SHAP base value, model output, and ranked local feature contributions for the applicant. Numeric features receive local perturbations; categorical alternatives are read from the saved one-hot encoder when available. These are model explanations, not promises of approval or recommendations to change protected characteristics. Review feasibility, causality, fairness, and lending regulations before acting on any scenario.
+
+## 12. Build an AI adaptive quiz session
+
+```bash
+python python/ai_adaptive_quiz_engine.py \
+  --questions examples/questions.json \
+  --history examples/answer_history.json \
+  --n-questions 10 \
+  --output reports/adaptive_quiz_session.json
+```
+
+The explainable active-learning engine estimates topic mastery with a Beta-Bernoulli update, measures uncertainty, aligns question difficulty with the learner’s level, avoids already-asked questions, and promotes topic diversity. It can support school knowledge competitions such as a “Haydi Bil Bakalım” practice flow without requiring an external LLM or paid API. The selection score is an educational heuristic and should complement teacher review and a verified question bank.
 
 ## API and usage documentation
 
