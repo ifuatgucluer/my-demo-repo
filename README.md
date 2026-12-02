@@ -30,7 +30,8 @@ A reproducible machine-learning toolkit for the Analytics Vidhya Loan Prediction
 │   ├── loan_prediction_calibration.py
 │   ├── loan_prediction_counterfactual.py
 │   ├── ai_adaptive_quiz_engine.py
-│   └── ai_quiz_quality_analyzer.py
+│   ├── ai_quiz_quality_analyzer.py
+│   └── ai_quiz_team_balancer.py
 ├── examples/drift_sample/
 │   ├── train.csv
 │   └── test.csv
@@ -239,6 +240,18 @@ python python/ai_quiz_quality_analyzer.py \
 ```
 
 This analyzer uses TF-IDF cosine similarity to identify repeated or near-duplicate question prompts, then reports topic balance, valid difficulty statistics, duplicate IDs, missing metadata, short prompts, insufficient options, and out-of-range difficulty values. It is a transparent AI-assisted quality gate for competition question banks; it does not verify factual correctness, ambiguity, or curriculum alignment, so subject-matter review remains required.
+
+## 14. Form balanced AI-assisted quiz teams
+
+```bash
+python python/ai_quiz_team_balancer.py \
+  --students students.json \
+  --teams 2 \
+  --team-size 3 \
+  --output reports/quiz_team_balance.json
+```
+
+The team balancer uses student-by-topic mastery profiles to maximize complementary topic coverage while keeping team averages close. It supports JSON profiles or long-form CSV, and reports team members, strong topics, topic means, coverage count, average mastery, and the overall balance gap. This is an explainable allocation heuristic; teachers should also consider collaboration, accessibility, student preference, and safeguarding context.
 
 ## API and usage documentation
 

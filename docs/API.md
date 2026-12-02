@@ -303,6 +303,26 @@ The question bank requires `id`, `topic`, `prompt`, and a `difficulty` value bet
 
 ---
 
+## `ai_quiz_team_balancer.py`
+
+### Purpose
+
+Forms balanced teams for a school knowledge competition from topic mastery profiles. The deterministic heuristic seeds teams with strong overall profiles, then assigns remaining students using complementary topic coverage and closeness to the overall mastery target.
+
+### Command
+
+```bash
+python python/ai_quiz_team_balancer.py \
+  --students students.json \
+  --teams 2 \
+  --team-size 3 \
+  --output reports/quiz_team_balance.json
+```
+
+JSON input uses records with `student_id` and a non-empty `mastery` object whose values are between `0` and `1`. CSV input uses long-form `student_id`, `topic`, and `mastery` columns. The report includes team members, per-topic means, strong topics (mean at least `0.6`), coverage count, average mastery, and `team_balance_gap`. The allocation is a transparent heuristic; teacher judgment, collaboration, accessibility, student choice, and safeguarding considerations remain essential.
+
+---
+
 ## `loan_prediction_counterfactual.py`
 
 ### Purpose
