@@ -375,3 +375,43 @@ Use this tool to compare question-bank designs and stress-test assumed mastery l
 ## Reproducibility notes
 
 Use the same source data, Python package versions, and command arguments when comparing results. Competition leaderboard scores may differ from local metrics because the evaluation labels are hidden. These scripts are educational examples and should not be used as the sole basis for lending decisions.
+
+---
+
+## `sanayi_ekonomi_ai.py` and SanayiEkonomiAI MVP modules
+
+### Purpose
+
+Runs an offline, explainable industrial financial analysis using five calculation modules and a deterministic insight layer. The MVP does not call external data sources or an LLM, which keeps sample runs reproducible and safe for CI.
+
+### Command
+
+```bash
+python python/sanayi_ekonomi_ai.py \
+  --input data/simulated/sample_company.json \
+  --output reports/industrial_financial_report.json
+```
+
+### Input contract
+
+The input is a JSON object containing:
+
+- `company`: name, sector, and currency metadata.
+- `as_of`: ISO date used as the analysis reference date.
+- `starting_cash`: non-negative cash balance.
+- `debt_ratio`: optional leverage ratio used by early warnings.
+- `obligations`: records with positive `amount`, `due_date`, optional `paid_amount`, `invoice_date`, and `paid_date`.
+- `transactions`: records with ISO `date`, positive `amount`, and `kind` equal to `inflow` or `outflow`.
+- `break_even`: `fixed_costs`, `variable_cost_per_unit`, `sale_price_per_unit`, `planned_units`, and `capacity_units`.
+- `sector_records`: records with `sector`, `debt_ratio`, `net_margin`, `receivable_days`, `payable_days`, and `capacity_utilization`.
+- `data_provenance`: optional source/type/update metadata. The included sample is explicitly `simulated`.
+
+### Module outputs
+
+`modules/debt_analysis/analyzer.py` reports outstanding obligations, overdue amount/count/ratio, average collection days, 90-day due amount, and cash-to-short-term-due coverage. `modules/break_even/analyzer.py` reports contribution margin, break-even units/revenue, operating profit, safety margin, capacity utilization, and two simple sensitivities. `modules/cash_flow/forecast.py` reports historical average daily net flow, projected cash and shortfall at 30, 60, 90, and 180 days, plus assumptions. `modules/sector_analysis/benchmark.py` calculates descriptive unweighted sector averages and the highest debt-ratio sector. `modules/early_warning/risk.py` applies documented weighted thresholds and returns a score from 0 to 100, a risk level, and alert explanations.
+
+The `ai_engine/insights.py` layer generates a financial summary, at most three top risks, optimistic/base/pessimistic cash scenarios, and management recommendations. It is intentionally rule-based and explainable; the output is not a guaranteed forecast or a credit rating.
+
+### Data and safety notes
+
+`data/simulated/sample_company.json` is synthetic demonstration data. Do not combine it with public statistics without preserving source, period, retrieval date, currency, and reported/estimated/simulated status. Production use requires accounting reconciliation, access controls, audit logs, encryption, secrets management, and review by finance professionals. Never commit database passwords or API keys.
