@@ -30,7 +30,8 @@ A reproducible machine-learning toolkit for the Analytics Vidhya Loan Prediction
 │   ├── loan_prediction_calibration.py
 │   ├── loan_prediction_counterfactual.py
 │   ├── ai_adaptive_quiz_engine.py
-│   └── ai_quiz_quality_analyzer.py
+│   ├── ai_quiz_quality_analyzer.py
+│   └── ai_quiz_tournament_simulator.py
 ├── examples/drift_sample/
 │   ├── train.csv
 │   └── test.csv
@@ -239,6 +240,19 @@ python python/ai_quiz_quality_analyzer.py \
 ```
 
 This analyzer uses TF-IDF cosine similarity to identify repeated or near-duplicate question prompts, then reports topic balance, valid difficulty statistics, duplicate IDs, missing metadata, short prompts, insufficient options, and out-of-range difficulty values. It is a transparent AI-assisted quality gate for competition question banks; it does not verify factual correctness, ambiguity, or curriculum alignment, so subject-matter review remains required.
+
+## 14. Simulate an AI-assisted quiz tournament
+
+```bash
+python python/ai_quiz_tournament_simulator.py \
+  --teams teams.json \
+  --questions questions.json \
+  --simulations 5000 \
+  --seed 42 \
+  --output reports/quiz_tournament_simulation.json
+```
+
+The Monte Carlo simulator estimates each team’s win probability, expected score, score variability, expected rank, tie rate, and competitive-balance score from topic mastery, question difficulty, and points. It is useful for stress-testing round design and spotting overly dominant or overly random contests; it is not a forecast of real student behavior.
 
 ## API and usage documentation
 
