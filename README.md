@@ -29,7 +29,8 @@ A reproducible machine-learning toolkit for the Analytics Vidhya Loan Prediction
 │   ├── loan_prediction_fairness_report.py
 │   ├── loan_prediction_calibration.py
 │   ├── loan_prediction_counterfactual.py
-│   └── ai_adaptive_quiz_engine.py
+│   ├── ai_adaptive_quiz_engine.py
+│   └── ai_quiz_quality_analyzer.py
 ├── examples/drift_sample/
 │   ├── train.csv
 │   └── test.csv
@@ -227,6 +228,17 @@ python python/ai_adaptive_quiz_engine.py \
 ```
 
 The explainable active-learning engine estimates topic mastery with a Beta-Bernoulli update, measures uncertainty, aligns question difficulty with the learner’s level, avoids already-asked questions, and promotes topic diversity. It can support school knowledge competitions such as a “Haydi Bil Bakalım” practice flow without requiring an external LLM or paid API. The selection score is an educational heuristic and should complement teacher review and a verified question bank.
+
+## 13. Audit an AI-ready quiz bank
+
+```bash
+python python/ai_quiz_quality_analyzer.py \
+  --questions examples/questions.json \
+  --threshold 0.8 \
+  --output reports/quiz_quality_report.json
+```
+
+This analyzer uses TF-IDF cosine similarity to identify repeated or near-duplicate question prompts, then reports topic balance, valid difficulty statistics, duplicate IDs, missing metadata, short prompts, insufficient options, and out-of-range difficulty values. It is a transparent AI-assisted quality gate for competition question banks; it does not verify factual correctness, ambiguity, or curriculum alignment, so subject-matter review remains required.
 
 ## API and usage documentation
 
