@@ -328,6 +328,50 @@ Install the optional dependency with `pip install -r requirements-explainability
 
 ---
 
+## `ai_quiz_tournament_simulator.py`
+
+### Purpose
+
+Runs a reproducible Monte Carlo simulation of a school quiz tournament. Each team has topic-level mastery and each question has a topic, difficulty, and point value. A transparent probability model converts the mastery/difficulty gap into a Bernoulli correctness probability; the simulator estimates competitive outcomes across many sampled tournaments.
+
+### Input schema
+
+Teams are supplied as a JSON array (or a single JSON object) with a unique `team_id` and a `mastery` object whose topic values are numbers in `[0, 1]`:
+
+```json
+[
+  {"team_id": "Team A", "mastery": {"history": 0.8, "science": 0.6}},
+  {"team_id": "Team B", "mastery": {"history": 0.5, "science": 0.9}}
+]
+```
+
+Questions use `id`, `topic`, `difficulty` in `[0, 1]`, and positive numeric `points`:
+
+```json
+[{"id": "q1", "topic": "history", "difficulty": 0.4, "points": 2}]
+```
+
+### Command
+
+```bash
+python python/ai_quiz_tournament_simulator.py \
+  --teams examples/teams.json \
+  --questions examples/questions.json \
+  --simulations 5000 \
+  --seed 42 \
+  --output reports/quiz_tournament_simulation.json
+```
+
+At least two teams, one or more questions, and 100 or more simulations are required. The same seed and inputs produce the same result. Team IDs and question IDs must be unique.
+
+### Simulation policy and outputs
+
+For a team-question pair, the base probability is `0.5 + 0.8 * (mastery - difficulty)`, clipped to `[0.05, 0.95]`. A correct response earns the question’s points and an incorrect response earns zero. The highest score wins; exact top-score ties are recorded as ties and each tied team receives an equal fractional win. The output contains per-team `win_probability`, `average_score`, `score_std`, and simulation-based `expected_rank`, plus `favorite_team`, `tie_rate`, `competitive_balance`, run metadata, and a human-readable `policy`. Competitive balance is `1 - (maximum win probability - minimum win probability)` and is bounded to `[0, 1]`.
+
+Use this tool to compare question-bank designs and stress-test assumed mastery levels. It is an interpretable educational simulation, not a cognitive model or an objective ranking of real students or schools; validate assumptions with educators and observed results.
+
+---
+
 ## Reproducibility notes
 
 Use the same source data, Python package versions, and command arguments when comparing results. Competition leaderboard scores may differ from local metrics because the evaluation labels are hidden. These scripts are educational examples and should not be used as the sole basis for lending decisions.
