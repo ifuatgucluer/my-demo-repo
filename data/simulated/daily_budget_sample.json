@@ -1,0 +1,27 @@
+{
+  "currency": "TRY",
+  "income": [
+    {"source": "salary", "amount": 42000},
+    {"source": "side_income", "amount": 3500}
+  ],
+  "expenses": [
+    {"category": "rent", "amount": 15000, "essential": true},
+    {"category": "groceries", "amount": 8000, "essential": true},
+    {"category": "utilities", "amount": 2800, "essential": true},
+    {"category": "transport", "amount": 3500, "essential": true},
+    {"category": "subscriptions", "amount": 1250, "recurring": true},
+    {"category": "eating_out", "amount": 4200, "essential": false},
+    {"category": "shopping", "amount": 5200, "essential": false}
+  ],
+  "debts": [
+    {"name": "credit_card", "monthly_payment": 4500, "balance": 28000},
+    {"name": "consumer_loan", "monthly_payment": 3200, "balance": 74000}
+  ],
+  "category_budgets": {
+    "groceries": 7500,
+    "eating_out": 3000,
+    "shopping": 4000,
+    "subscriptions": 1500
+  },
+  "emergency_fund": 30000
+}

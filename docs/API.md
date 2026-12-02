@@ -415,3 +415,38 @@ The `ai_engine/insights.py` layer generates a financial summary, at most three t
 ### Data and safety notes
 
 `data/simulated/sample_company.json` is synthetic demonstration data. Do not combine it with public statistics without preserving source, period, retrieval date, currency, and reported/estimated/simulated status. Production use requires accounting reconciliation, access controls, audit logs, encryption, secrets management, and review by finance professionals. Never commit database passwords or API keys.
+
+---
+
+## `daily_life_budget_planner.py`
+
+### Purpose
+
+Analyzes common household-budget pressure using transparent rules: income, rent and groceries, recurring subscriptions, debt payments, category budgets, monthly surplus, and emergency-fund runway. It is a daily-life analogue of the industrial early-warning utilities and is intended for education and planning, not personalized financial advice.
+
+### Command
+
+```bash
+python python/daily_life_budget_planner.py \
+  --input data/simulated/daily_budget_sample.json \
+  --output reports/daily_budget_report.json
+```
+
+### Input contract
+
+All amounts are monthly and must use the same currency. The JSON object accepts `currency`, an `income` array with `amount`, an `expenses` array with `category`, `amount`, optional `essential` and `recurring` flags, a `debts` array with `monthly_payment`, optional `category_budgets`, and `emergency_fund`:
+
+```json
+{
+  "currency": "TRY",
+  "income": [{"source": "salary", "amount": 42000}],
+  "expenses": [{"category": "rent", "amount": 15000, "essential": true}],
+  "debts": [{"name": "consumer_loan", "monthly_payment": 3200}],
+  "category_budgets": {"groceries": 7500},
+  "emergency_fund": 30000
+}
+```
+
+### Outputs and policy
+
+The report includes monthly income, expenses, debt payments, total outflow, surplus, savings rate, essential/discretionary split, recurring subscription total, emergency runway in months, category totals, category overruns, risk score/level, alerts, and recommendations. The default screening rules flag a deficit, savings below 10%, an emergency fund below three months of essential costs, debt payments above 35% of income, and category overspending. These thresholds are explicit heuristics and should be adjusted to a household’s context; they are not a credit score or financial recommendation.

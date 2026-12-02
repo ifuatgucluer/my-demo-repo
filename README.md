@@ -273,6 +273,18 @@ The report includes debt outstanding and overdue ratios, contribution margin and
 
 See [`docs/industrial-financial-intelligence.md`](docs/industrial-financial-intelligence.md) for the JSON contract, module map, public-data integration boundaries, and production limitations.
 
+## 16. Analyze everyday household budget pressure
+
+The daily-life planner applies the same transparent risk-analysis approach to common household situations: rent and grocery pressure, recurring subscriptions, credit-card or consumer-loan payments, category budget overruns, monthly surplus, and emergency-fund runway.
+
+```bash
+python python/daily_life_budget_planner.py \
+  --input data/simulated/daily_budget_sample.json \
+  --output reports/daily_budget_report.json
+```
+
+It reports monthly income/outflow, savings rate, essential versus discretionary spending, recurring subscriptions, category overruns, emergency runway, rule-based risk level, and practical review suggestions. Amounts must be monthly and use the same currency. This is an educational budgeting aid, not personalized financial advice.
+
 ## Automated test suite
 
 Install development dependencies and run the complete suite:
@@ -288,7 +300,7 @@ The repository contains core, edge-case, and subgroup-analysis tests. Run `pytes
 
 ### GitHub Actions CI/CD
 
-The workflow in [`.github/workflows/ci.yml`](.github/workflows/ci.yml) runs automatically on every push to `main` and every pull request targeting `main`. It tests Python 3.10, 3.11, and 3.12, installs `requirements-dev.txt`, runs the complete pytest suite, and generates:
+The workflow in [`.github/workflows/ci.yml`](.github/workflows/ci.yml) runs automatically on every push to `main` and every pull request targeting `main`. It tests Python 3.10, 3.11, and 3.12, installs `requirements-dev.txt`, runs the complete pytest suite—including the daily-life planner—and generates:
 
 - terminal coverage with missing lines,
 - `coverage.xml` for machine-readable reporting, and
@@ -297,7 +309,7 @@ The workflow in [`.github/workflows/ci.yml`](.github/workflows/ci.yml) runs auto
 Coverage files are uploaded as GitHub Actions artifacts for 14 days under a separate artifact for each Python version. The same command can be run locally:
 
 ```bash
-pytest --cov=python --cov-branch --cov-report=term-missing --cov-report=xml --cov-report=html
+pytest --cov=python --cov=modules --cov=ai_engine --cov-branch --cov-report=term-missing --cov-report=xml --cov-report=html
 ```
 
 ## Reproducibility and responsible use
