@@ -73,3 +73,56 @@ def test_simulator_cli_writes_json(tmp_path: Path) -> None:
     payload = json.loads(output.read_text(encoding="utf-8"))
     assert payload["simulations"] == 100
     assert payload["questions"] == 3
+
+
+def _large_fixture(team_count: int = 64, question_count: int = 96) -> tuple[list[dict], list[dict]]:
+    topics = ["history", "science", "mathematics", "geography"]
+    teams = [
+        {
+            "team_id": f"Team-{index:03d}",
+            "mastery": {
+                topic: ((index * 17 + topic_index * 23) % 101) / 100
+                for topic_index, topic in enumerate(topics)
+            },
+        }
+        for index in range(team_count)
+    ]
+    questions = [
+        {
+            "id": f"question-{index:03d}",
+            "topic": topics[index % len(topics)],
+            "difficulty": ((index * 19) % 91 + 5) / 100,
+            "points": 1 + index % 3,
+        }
+        for index in range(question_count)
+    ]
+    return teams, questions
+
+
+def test_large_tournament_stress_has_complete_finite_metrics() -> None:
+    teams, questions = _large_fixture()
+    report = simulator.simulate_tournament(teams, questions, simulations=100, seed=123)
+
+    assert report["simulations"] == 100
+    assert report["questions"] == 96
+    assert len(report["teams"]) == 64
+    assert report["favorite_team"].startswith("Team-")
+    assert abs(sum(item["win_probability"] for item in report["teams"]) - 1.0) < 1e-5
+    assert 0 <= report["tie_rate"] <= 1
+    assert 0 <= report["competitive_balance"] <= 1
+    for item in report["teams"]:
+        assert 0 <= item["win_probability"] <= 1
+        assert item["average_score"] >= 0
+        assert item["score_std"] >= 0
+        assert 1 <= item["expected_rank"] <= 64
+
+
+def test_large_uniform_tournament_is_reproducible() -> None:
+    teams, questions = _large_fixture(team_count=40, question_count=80)
+    first = simulator.simulate_tournament(teams, questions, simulations=120, seed=9876)
+    second = simulator.simulate_tournament(teams, questions, simulations=120, seed=9876)
+
+    assert first == second
+    assert len(first["teams"]) == 40
+    assert all(1 <= item["expected_rank"] <= 40 for item in first["teams"])
+    assert all(item["score_std"] >= 0 for item in first["teams"])
