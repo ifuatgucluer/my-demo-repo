@@ -284,6 +284,25 @@ The question bank requires `id`, `topic`, `prompt`, and numeric `difficulty` bet
 
 ---
 
+## `ai_quiz_quality_analyzer.py`
+
+### Purpose
+
+Audits a question bank before adaptive practice or a school competition. It uses TF-IDF cosine similarity as a transparent semantic-similarity heuristic to flag repeated prompts, and combines that signal with metadata, topic-balance, and difficulty checks.
+
+### Command
+
+```bash
+python python/ai_quiz_quality_analyzer.py \
+  --questions examples/questions.json \
+  --threshold 0.8 \
+  --output reports/quiz_quality_report.json
+```
+
+The question bank requires `id`, `topic`, `prompt`, and a `difficulty` value between `0` and `1`. Optional `options` can be a JSON list or a pipe-delimited string in CSV. The report contains topic counts, valid difficulty statistics, metadata issues, similar question pairs with cosine scores, and quality flags. Similarity is lexical and language-sensitive; it is a screening signal, not a factuality, ambiguity, or plagiarism determination. Have educators verify questions before use.
+
+---
+
 ## `loan_prediction_counterfactual.py`
 
 ### Purpose
