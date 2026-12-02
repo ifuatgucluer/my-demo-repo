@@ -258,6 +258,21 @@ The Monte Carlo simulator estimates each team’s win probability, expected scor
 
 Detailed command-line arguments, output schemas, data contracts, drift thresholds, and examples for every Python script are available in [`docs/API.md`](docs/API.md).
 
+## 15. SanayiEkonomiAI industrial financial intelligence MVP
+
+The `feature/industrial-financial-intelligence` work adds an offline, explainable MVP for industrial-company analysis. It is organized into independent modules for debt and payment delays, factory break-even economics, cash-flow projection, descriptive sector benchmarking, weighted early warnings, and management insights. The MVP deliberately separates simulated data from reported data and does not require an external LLM or API key.
+
+```bash
+pip install -r requirements.txt
+python python/sanayi_ekonomi_ai.py \
+  --input data/simulated/sample_company.json \
+  --output reports/industrial_financial_report.json
+```
+
+The report includes debt outstanding and overdue ratios, contribution margin and break-even volume, 30/60/90/180-day cash projections, sector averages, a low/medium/high/critical risk level, the top three rule-triggered risks, scenario values, and recommendations. Every report carries data provenance and explicit assumptions. The calculations are educational decision-support utilities—not accounting, audit, credit, investment, or legal advice.
+
+See [`docs/industrial-financial-intelligence.md`](docs/industrial-financial-intelligence.md) for the JSON contract, module map, public-data integration boundaries, and production limitations.
+
 ## Automated test suite
 
 Install development dependencies and run the complete suite:

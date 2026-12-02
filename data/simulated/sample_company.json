@@ -1,0 +1,40 @@
+{
+  "company": {
+    "name": "Demo Makine Sanayi A.Ş.",
+    "sector": "makine",
+    "currency": "TRY"
+  },
+  "as_of": "2026-01-31",
+  "starting_cash": 180000,
+  "debt_ratio": 0.58,
+  "data_provenance": {
+    "type": "simulated",
+    "source": "SanayiEkonomiAI demonstration dataset",
+    "updated_at": "2026-01-31"
+  },
+  "obligations": [
+    {"id": "supplier-1", "amount": 120000, "paid_amount": 40000, "invoice_date": "2025-12-01", "due_date": "2026-01-15", "paid_date": "2026-01-20"},
+    {"id": "supplier-2", "amount": 90000, "paid_amount": 0, "invoice_date": "2026-01-05", "due_date": "2026-02-20"},
+    {"id": "supplier-3", "amount": 60000, "paid_amount": 30000, "invoice_date": "2026-01-10", "due_date": "2026-03-15"}
+  ],
+  "transactions": [
+    {"date": "2026-01-01", "kind": "inflow", "amount": 250000},
+    {"date": "2026-01-10", "kind": "outflow", "amount": 160000},
+    {"date": "2026-01-20", "kind": "inflow", "amount": 70000},
+    {"date": "2026-02-15", "kind": "outflow", "amount": 90000},
+    {"date": "2026-03-15", "kind": "inflow", "amount": 150000},
+    {"date": "2026-04-30", "kind": "outflow", "amount": 130000}
+  ],
+  "break_even": {
+    "fixed_costs": 150000,
+    "variable_cost_per_unit": 420,
+    "sale_price_per_unit": 700,
+    "planned_units": 800,
+    "capacity_units": 1200
+  },
+  "sector_records": [
+    {"sector": "makine", "debt_ratio": 0.58, "net_margin": 0.12, "receivable_days": 74, "payable_days": 58, "capacity_utilization": 0.67},
+    {"sector": "makine", "debt_ratio": 0.64, "net_margin": 0.09, "receivable_days": 82, "payable_days": 61, "capacity_utilization": 0.72},
+    {"sector": "metal", "debt_ratio": 0.71, "net_margin": 0.07, "receivable_days": 91, "payable_days": 66, "capacity_utilization": 0.61}
+  ]
+}
