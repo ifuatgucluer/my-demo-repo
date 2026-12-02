@@ -263,6 +263,27 @@ Calibration should be evaluated on an independent validation or test set. A mode
 
 ---
 
+## `ai_adaptive_quiz_engine.py`
+
+### Purpose
+
+Builds a personalized practice session with transparent active-learning heuristics. It maintains a Beta(1, 1) posterior per topic, estimates mastery and uncertainty from answer history, and selects questions that balance uncertainty, difficulty alignment, novelty, and topic diversity.
+
+### Command
+
+```bash
+python python/ai_adaptive_quiz_engine.py \
+  --questions examples/questions.json \
+  --history examples/answer_history.json \
+  --n-questions 10 \
+  --already-asked q001 q002 \
+  --output reports/adaptive_quiz_session.json
+```
+
+The question bank requires `id`, `topic`, `prompt`, and numeric `difficulty` between `0` and `1`. Answer history requires `topic` and boolean-like `correct`; an optional positive `weight` can emphasize an observation. The output contains selected questions, per-topic `mastery`, `uncertainty`, posterior `alpha`/`beta`, and a selection reason for every question. The engine is intentionally transparent and does not require an external LLM. Use a teacher-verified bank and review question quality, accessibility, and curriculum alignment before competition use.
+
+---
+
 ## `loan_prediction_counterfactual.py`
 
 ### Purpose
