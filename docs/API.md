@@ -303,6 +303,25 @@ The question bank requires `id`, `topic`, `prompt`, and a `difficulty` value bet
 
 ---
 
+## `ai_learning_coach.py`
+
+### Purpose
+
+Creates an explainable learner diagnostic from answer history. It measures topic accuracy, average difficulty, high-difficulty errors, slow responses, and a combined priority score, then emits a ranked study plan.
+
+### Command
+
+```bash
+python python/ai_learning_coach.py \
+  --history examples/answer_history.json \
+  --slow-seconds 30 \
+  --output reports/learning_coach_report.json
+```
+
+Each history record requires `topic`, boolean-like `correct`, and numeric `difficulty` between `0` and `1`. `seconds` is optional and is used to count slow attempts. The output includes per-topic `accuracy`, `average_difficulty`, `incorrect_attempts`, `high_difficulty_errors`, `slow_attempts`, `risk`, `recommended_action`, and `priority`, followed by a sorted `study_plan`. The score is an explainable heuristic and should not be treated as a psychological diagnosis or a formal grade.
+
+---
+
 ## `loan_prediction_counterfactual.py`
 
 ### Purpose

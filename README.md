@@ -30,7 +30,8 @@ A reproducible machine-learning toolkit for the Analytics Vidhya Loan Prediction
 │   ├── loan_prediction_calibration.py
 │   ├── loan_prediction_counterfactual.py
 │   ├── ai_adaptive_quiz_engine.py
-│   └── ai_quiz_quality_analyzer.py
+│   ├── ai_quiz_quality_analyzer.py
+│   └── ai_learning_coach.py
 ├── examples/drift_sample/
 │   ├── train.csv
 │   └── test.csv
@@ -239,6 +240,17 @@ python python/ai_quiz_quality_analyzer.py \
 ```
 
 This analyzer uses TF-IDF cosine similarity to identify repeated or near-duplicate question prompts, then reports topic balance, valid difficulty statistics, duplicate IDs, missing metadata, short prompts, insufficient options, and out-of-range difficulty values. It is a transparent AI-assisted quality gate for competition question banks; it does not verify factual correctness, ambiguity, or curriculum alignment, so subject-matter review remains required.
+
+## 14. Generate an AI learning-coach report
+
+```bash
+python python/ai_learning_coach.py \
+  --history examples/answer_history.json \
+  --slow-seconds 30 \
+  --output reports/learning_coach_report.json
+```
+
+The coach detects topic-level weakness, repeated-error signals, high-difficulty failures, and response-time friction. It assigns explainable low/medium/high risk levels and produces a prioritized study plan with recommended actions such as concept reteaching, targeted practice, or timed strategy review. It is designed to complement teachers and students, not to replace formal assessment.
 
 ## API and usage documentation
 
