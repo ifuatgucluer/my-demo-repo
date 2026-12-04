@@ -31,6 +31,21 @@ def test_forecast_uses_recent_months_and_emits_optimization() -> None:
     assert result["recommendations"]
 
 
+def test_forecast_applies_inflation_and_next_month_seasonality() -> None:
+    baseline = forecast_next_month(_report(), history_months=1)
+    adjusted = forecast_next_month(
+        _report(),
+        history_months=1,
+        annual_inflation_rate=0.12,
+        seasonality_indices={"04": 1.25},
+    )
+    assert adjusted["forecast_month"] == "2026-04"
+    assert adjusted["monthly_inflation_factor"] > 1
+    assert adjusted["seasonality_index"] == 1.25
+    assert adjusted["categories"]["groceries"]["raw_forecast"] == baseline["categories"]["groceries"]["raw_forecast"]
+    assert adjusted["categories"]["groceries"]["forecast"] > baseline["categories"]["groceries"]["forecast"]
+
+
 def test_forecast_supports_transaction_report_and_empty_report() -> None:
     transaction_report = {
         "transactions": [
@@ -51,6 +66,10 @@ def test_forecast_rejects_invalid_parameters() -> None:
         forecast_next_month(_report(), history_months=0)
     with pytest.raises(ValueError, match="YYYY-MM"):
         forecast_next_month({"monthly_totals": {"March": {"food": 1}}})
+    with pytest.raises(ValueError, match="greater than -1"):
+        forecast_next_month(_report(), annual_inflation_rate=-1)
+    with pytest.raises(ValueError, match="positive"):
+        forecast_next_month(_report(), seasonality_indices={"04": 0})
 
 
 def test_email_message_has_expected_attachments(tmp_path: Path) -> None:
@@ -75,4 +94,6 @@ def test_cron_template_contains_lock_and_first_day_schedule() -> None:
     cron = Path("cron/monthly_expense_report.cron").read_text(encoding="utf-8")
     assert "0 8 1 * *" in cron
     assert "flock" in cron
+    assert "ANNUAL_INFLATION_RATE" in cron
+    assert "SEASONALITY_INDICES" in cron
     assert "send_monthly_expense_email.py" in cron
