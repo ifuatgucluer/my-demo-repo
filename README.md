@@ -305,6 +305,16 @@ python python/daily_transaction_monitor.py \
 
 These tools are explainable screening aids, not fraud determinations. Review predictions against bank records before using them for budgeting, accounting, or reporting.
 
+To visualize monthly category totals from the generated categorization report:
+
+```bash
+python python/visualize_expense_categories.py \
+  --report reports/expense_categories.json \
+  --output reports/monthly_expense_categories.png
+```
+
+The script creates a headless Matplotlib stacked bar chart grouped by `YYYY-MM` and predicted category.
+
 ## Automated test suite
 
 Install development dependencies and run the complete suite:

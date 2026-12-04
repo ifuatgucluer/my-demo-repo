@@ -7,6 +7,7 @@ import pytest
 
 from ai_expense_categorizer import categorize_transactions
 from daily_transaction_monitor import monitor_transactions
+from visualize_expense_categories import create_monthly_category_chart, monthly_category_totals
 
 
 def test_expense_categorizer_assigns_everyday_categories() -> None:
@@ -29,6 +30,13 @@ def test_expense_categorizer_requires_descriptions_and_valid_threshold() -> None
         categorize_transactions([], min_confidence=1.1)
     with pytest.raises(ValueError, match="cannot be negative"):
         categorize_transactions([{"description": "market", "amount": -1}])
+
+
+def test_expense_categorizer_accepts_zero_amount_and_empty_input() -> None:
+    assert categorize_transactions([])["category_totals"] == {}
+    report = categorize_transactions([{"description": "market alışverişi", "amount": 0}])
+    assert report["transactions"][0]["predicted_category"] == "groceries"
+    assert report["category_totals"]["groceries"] == 0
 
 
 def test_transaction_monitor_detects_recurring_payment_and_outlier() -> None:
@@ -62,3 +70,24 @@ def test_daily_transaction_sample_is_json_compatible() -> None:
     assert categories["transactions"]
     assert monitoring["merchant_count"] == 3
     json.dumps({"categories": categories, "monitoring": monitoring})
+
+
+def test_monthly_category_totals_and_chart(tmp_path: Path) -> None:
+    report_path = tmp_path / "categories.json"
+    chart_path = tmp_path / "charts" / "monthly.png"
+    report_path.write_text(json.dumps({
+        "transactions": [
+            {"date": "2026-01-02", "amount": 100, "predicted_category": "groceries"},
+            {"date": "2026-01-20", "amount": 0, "predicted_category": "transport"},
+            {"date": "2026-02-02", "amount": 250, "predicted_category": "subscriptions"},
+        ]
+    }), encoding="utf-8")
+    monthly = monthly_category_totals(json.loads(report_path.read_text(encoding="utf-8")))
+    assert monthly == {"2026-01": {"groceries": 100.0, "transport": 0.0}, "2026-02": {"subscriptions": 250.0}}
+    assert create_monthly_category_chart(report_path, chart_path) == monthly
+    assert chart_path.exists() and chart_path.stat().st_size > 0
+
+
+def test_monthly_visualization_rejects_missing_dates(tmp_path: Path) -> None:
+    with pytest.raises(ValueError, match="ISO date"):
+        monthly_category_totals({"transactions": [{"amount": 10, "predicted_category": "other"}]})
