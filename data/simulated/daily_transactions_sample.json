@@ -1,0 +1,10 @@
+[
+  {"date": "2026-01-03", "merchant": "Migros", "description": "Migros market alışverişi", "amount": 1250},
+  {"date": "2026-01-10", "merchant": "Migros", "description": "Migros market", "amount": 980},
+  {"date": "2026-01-17", "merchant": "Migros", "description": "Migros market", "amount": 1400},
+  {"date": "2026-02-03", "merchant": "Migros", "description": "Migros market alışverişi", "amount": 4200},
+  {"date": "2026-01-05", "merchant": "Netflix", "description": "Netflix abonelik", "amount": 230},
+  {"date": "2026-02-05", "merchant": "Netflix", "description": "Netflix subscription", "amount": 250},
+  {"date": "2026-03-05", "merchant": "Netflix", "description": "Netflix abonelik", "amount": 250},
+  {"date": "2026-01-08", "merchant": "Akaryakıt İstasyonu", "description": "Benzin yakıt", "amount": 900}
+]
