@@ -315,6 +315,31 @@ python python/visualize_expense_categories.py \
 
 The script creates a headless Matplotlib stacked bar chart grouped by `YYYY-MM` and predicted category.
 
+## 18. Forecast and email the next-month budget
+
+Use the generated monthly category report to produce a transparent next-month forecast with trend weighting, a volatility buffer, and savings-target recommendations:
+
+```bash
+python python/ai_monthly_budget_forecast.py \
+  --report reports/expense_categories.json \
+  --monthly-income 42000 \
+  --savings-target 0.10 \
+  --output reports/next_month_budget_forecast.json
+```
+
+The email utility attaches the category report, forecast JSON, and chart. It reads SMTP settings from protected environment variables and supports a safe dry run:
+
+```bash
+python python/send_monthly_expense_email.py \
+  --report reports/expense_categories.json \
+  --forecast reports/next_month_budget_forecast.json \
+  --chart reports/monthly_expense_categories.png \
+  --recipient owner@example.com \
+  --dry-run
+```
+
+An installation template is provided at [`cron/monthly_expense_report.cron`](cron/monthly_expense_report.cron). It runs on the first day of each month at 08:00, uses `flock` to prevent overlap, and must be adapted with absolute paths and a protected `.env` file before installing via `crontab`. No email is sent during development or tests.
+
 ## Automated test suite
 
 Install development dependencies and run the complete suite:

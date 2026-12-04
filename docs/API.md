@@ -511,3 +511,40 @@ python python/visualize_expense_categories.py \
 ```
 
 The input report must contain categorized transactions with ISO `date`, non-negative `amount`, and `predicted_category`. The utility groups transactions by `YYYY-MM`, returns the same totals through `monthly_category_totals`, and writes a PNG chart. It does not infer missing dates or replace accounting reconciliation.
+
+---
+
+## `ai_monthly_budget_forecast.py`
+
+### Purpose
+
+Forecasts the next month’s category spending from the visualizer/categorizer JSON report. Recent months receive larger weights, and the recommended budget adds half a population standard deviation as a simple volatility buffer. This is an explainable AI-assisted heuristic, not a guaranteed forecast.
+
+### Command
+
+```bash
+python python/ai_monthly_budget_forecast.py \
+  --report reports/expense_categories.json \
+  --monthly-income 42000 \
+  --savings-target 0.10 \
+  --output reports/next_month_budget_forecast.json
+```
+
+The report may contain `monthly_totals` directly or categorized transactions with ISO dates; the latter are aggregated automatically. Output includes forecast month, recent history, category forecasts, recommended budgets, volatility buffers, trends, total forecast, spending target, and optimization recommendations. All amounts must use the same currency.
+
+---
+
+## `send_monthly_expense_email.py` and cron template
+
+The email script attaches the generated category report, optional forecast JSON, and optional PNG chart. It uses `SMTP_HOST`, `SMTP_PORT`, `SMTP_USERNAME`, `SMTP_PASSWORD`, `SMTP_USE_SSL`, `REPORT_EMAIL_FROM`, and `REPORT_EMAIL_TO` from the environment. Use `--dry-run` to validate attachments without network access:
+
+```bash
+python python/send_monthly_expense_email.py \
+  --report reports/expense_categories.json \
+  --forecast reports/next_month_budget_forecast.json \
+  --chart reports/monthly_expense_categories.png \
+  --recipient owner@example.com \
+  --dry-run
+```
+
+`cron/monthly_expense_report.cron` is a deployment template for the first day of each month at 08:00. It uses `flock`, absolute-path placeholders, and a protected `.env` file. It is not installed automatically, and no credentials belong in Git. Sending reports is an external side effect; test with `--dry-run` and validate recipients before installing the cron entry.
