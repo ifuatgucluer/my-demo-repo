@@ -285,6 +285,36 @@ python python/daily_life_budget_planner.py \
 
 It reports monthly income/outflow, savings rate, essential versus discretionary spending, recurring subscriptions, category overruns, emergency runway, rule-based risk level, and practical review suggestions. Amounts must be monthly and use the same currency. This is an educational budgeting aid, not personalized financial advice.
 
+## 17. Categorize expenses and monitor unusual payments with AI-assisted heuristics
+
+The expense categorizer uses transparent TF-IDF similarity against category prototypes to classify everyday transaction descriptions such as market shopping, rent, fuel, subscriptions, health, and dining. It returns a confidence score and marks low-confidence predictions for review.
+
+```bash
+python python/ai_expense_categorizer.py \
+  --input data/simulated/daily_transactions_sample.json \
+  --output reports/expense_categories.json
+```
+
+The transaction monitor is a complementary daily-finance utility. It detects recurring merchant payments and amount outliers using merchant-level history and calendar-gap heuristics.
+
+```bash
+python python/daily_transaction_monitor.py \
+  --input data/simulated/daily_transactions_sample.json \
+  --output reports/transaction_monitor.json
+```
+
+These tools are explainable screening aids, not fraud determinations. Review predictions against bank records before using them for budgeting, accounting, or reporting.
+
+To visualize monthly category totals from the generated categorization report:
+
+```bash
+python python/visualize_expense_categories.py \
+  --report reports/expense_categories.json \
+  --output reports/monthly_expense_categories.png
+```
+
+The script creates a headless Matplotlib stacked bar chart grouped by `YYYY-MM` and predicted category.
+
 ## Automated test suite
 
 Install development dependencies and run the complete suite:
