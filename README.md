@@ -346,6 +346,8 @@ On a persistent Linux host, [`scripts/install_monthly_expense_cron.sh`](scripts/
 
 For a lighter weekly snapshot, [`cron/weekly_expense_report.cron`](cron/weekly_expense_report.cron) runs every Monday at 08:00, performs the separate `daily_transaction_monitor.py` operation for amount anomalies and recurring payments, and writes isolated artifacts under `reports/weekly/`. Install it on a persistent host with [`scripts/install_weekly_expense_cron.sh`](scripts/install_weekly_expense_cron.sh); it uses a separate lock and log so it does not collide with the monthly forecast job.
 
+An example monitor result is available at [`examples/transaction_monitor_sample.json`](examples/transaction_monitor_sample.json). The PR review is recorded in [`docs/code-review-pr-6.md`](docs/code-review-pr-6.md). The opt-in [`auto-merge.yml`](.github/workflows/auto-merge.yml) workflow enables squash auto-merge only when a same-repository PR targeting `main` is labeled `automerge`; GitHub branch protection and required CI checks still control when the merge actually happens.
+
 ## Automated test suite
 
 Install development dependencies and run the complete suite:
