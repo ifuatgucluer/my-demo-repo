@@ -324,10 +324,12 @@ python python/ai_monthly_budget_forecast.py \
   --report reports/expense_categories.json \
   --monthly-income 42000 \
   --savings-target 0.10 \
+  --annual-inflation-rate 0.30 \
+  --seasonality-indices '{"04":1.00,"12":1.20}' \
   --output reports/next_month_budget_forecast.json
 ```
 
-The email utility attaches the category report, forecast JSON, and chart. It reads SMTP settings from protected environment variables and supports a safe dry run:
+The model converts the annual inflation assumption to a monthly compound factor and applies the next month’s `MM` seasonality index. The email utility attaches the category report, forecast JSON, and chart. It reads SMTP settings from protected environment variables and supports a safe dry run:
 
 ```bash
 python python/send_monthly_expense_email.py \
@@ -338,7 +340,9 @@ python python/send_monthly_expense_email.py \
   --dry-run
 ```
 
-An installation template is provided at [`cron/monthly_expense_report.cron`](cron/monthly_expense_report.cron). It runs on the first day of each month at 08:00, uses `flock` to prevent overlap, and must be adapted with absolute paths and a protected `.env` file before installing via `crontab`. No email is sent during development or tests.
+An installation template is provided at [`cron/monthly_expense_report.cron`](cron/monthly_expense_report.cron). It runs on the first day of each month at 08:00, uses `flock` to prevent overlap, and reads `ANNUAL_INFLATION_RATE` and JSON `SEASONALITY_INDICES` from a protected `.env` file. It must be adapted with absolute paths before installing via `crontab`. No email is sent during development or tests.
+
+On a persistent Linux host, [`scripts/install_monthly_expense_cron.sh`](scripts/install_monthly_expense_cron.sh) validates the virtualenv and required environment variables before installing or replacing this job. The current Manus sandbox is not a durable scheduler, so the installer is not executed here.
 
 ## Automated test suite
 
