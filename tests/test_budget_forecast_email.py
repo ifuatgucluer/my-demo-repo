@@ -104,5 +104,7 @@ def test_weekly_cron_template_contains_monday_schedule_and_isolation() -> None:
     assert "0 8 * * 1" in cron
     assert "weekly-expense-report.lock" in cron
     assert "reports/weekly" in cron
+    assert "daily_transaction_monitor.py" in cron
+    assert "transaction_monitor.json" in cron
     assert '--subject \"Weekly expense report\"' in cron
     assert "send_monthly_expense_email.py" in cron
