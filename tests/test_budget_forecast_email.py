@@ -97,3 +97,12 @@ def test_cron_template_contains_lock_and_first_day_schedule() -> None:
     assert "ANNUAL_INFLATION_RATE" in cron
     assert "SEASONALITY_INDICES" in cron
     assert "send_monthly_expense_email.py" in cron
+
+
+def test_weekly_cron_template_contains_monday_schedule_and_isolation() -> None:
+    cron = Path("cron/weekly_expense_report.cron").read_text(encoding="utf-8")
+    assert "0 8 * * 1" in cron
+    assert "weekly-expense-report.lock" in cron
+    assert "reports/weekly" in cron
+    assert '--subject \"Weekly expense report\"' in cron
+    assert "send_monthly_expense_email.py" in cron

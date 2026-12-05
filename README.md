@@ -344,6 +344,8 @@ An installation template is provided at [`cron/monthly_expense_report.cron`](cro
 
 On a persistent Linux host, [`scripts/install_monthly_expense_cron.sh`](scripts/install_monthly_expense_cron.sh) validates the virtualenv and required environment variables before installing or replacing this job. The current Manus sandbox is not a durable scheduler, so the installer is not executed here.
 
+For a lighter weekly snapshot, [`cron/weekly_expense_report.cron`](cron/weekly_expense_report.cron) runs every Monday at 08:00 and writes isolated artifacts under `reports/weekly/`. Install it on a persistent host with [`scripts/install_weekly_expense_cron.sh`](scripts/install_weekly_expense_cron.sh); it uses a separate lock and log so it does not collide with the monthly forecast job.
+
 ## Automated test suite
 
 Install development dependencies and run the complete suite:
