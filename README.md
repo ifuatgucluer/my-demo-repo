@@ -348,6 +348,8 @@ For a lighter weekly snapshot, [`cron/weekly_expense_report.cron`](cron/weekly_e
 
 An example monitor result is available at [`examples/transaction_monitor_sample.json`](examples/transaction_monitor_sample.json). The PR review is recorded in [`docs/code-review-pr-6.md`](docs/code-review-pr-6.md). The opt-in [`auto-merge.yml`](.github/workflows/auto-merge.yml) workflow enables squash auto-merge only when a same-repository PR targeting `main` is labeled `automerge`; GitHub branch protection and required CI checks still control when the merge actually happens.
 
+To validate PR #6 locally, run [`scripts/test_pr6_local.sh`](scripts/test_pr6_local.sh) from the repository root. If the active Python environment is not the repository virtualenv, set `PYTHON_BIN=/absolute/path/to/python`; set `RUN_COVERAGE=1` to run the optional coverage pass.
+
 ## Automated test suite
 
 Install development dependencies and run the complete suite:
