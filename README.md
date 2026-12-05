@@ -324,10 +324,12 @@ python python/ai_monthly_budget_forecast.py \
   --report reports/expense_categories.json \
   --monthly-income 42000 \
   --savings-target 0.10 \
+  --annual-inflation-rate 0.30 \
+  --seasonality-indices '{"04":1.00,"12":1.20}' \
   --output reports/next_month_budget_forecast.json
 ```
 
-The email utility attaches the category report, forecast JSON, and chart. It reads SMTP settings from protected environment variables and supports a safe dry run:
+The model converts the annual inflation assumption to a monthly compound factor and applies the next month’s `MM` seasonality index. The email utility attaches the category report, forecast JSON, and chart. It reads SMTP settings from protected environment variables and supports a safe dry run:
 
 ```bash
 python python/send_monthly_expense_email.py \
@@ -338,7 +340,24 @@ python python/send_monthly_expense_email.py \
   --dry-run
 ```
 
-An installation template is provided at [`cron/monthly_expense_report.cron`](cron/monthly_expense_report.cron). It runs on the first day of each month at 08:00, uses `flock` to prevent overlap, and must be adapted with absolute paths and a protected `.env` file before installing via `crontab`. No email is sent during development or tests.
+An installation template is provided at [`cron/monthly_expense_report.cron`](cron/monthly_expense_report.cron). It runs on the first day of each month at 08:00, uses `flock` to prevent overlap, and reads `ANNUAL_INFLATION_RATE` and JSON `SEASONALITY_INDICES` from a protected `.env` file. It must be adapted with absolute paths before installing via `crontab`. No email is sent during development or tests.
+
+On a persistent Linux host, [`scripts/install_monthly_expense_cron.sh`](scripts/install_monthly_expense_cron.sh) validates the virtualenv and required environment variables before installing or replacing this job. The current Manus sandbox is not a durable scheduler, so the installer is not executed here.
+
+For a lighter weekly snapshot, [`cron/weekly_expense_report.cron`](cron/weekly_expense_report.cron) runs every Monday at 08:00, performs the separate `daily_transaction_monitor.py` operation for amount anomalies and recurring payments, and writes isolated artifacts under `reports/weekly/`. Install it on a persistent host with [`scripts/install_weekly_expense_cron.sh`](scripts/install_weekly_expense_cron.sh); it uses a separate lock and log so it does not collide with the monthly forecast job.
+
+An example monitor result is available at [`examples/transaction_monitor_sample.json`](examples/transaction_monitor_sample.json). The PR review is recorded in [`docs/code-review-pr-6.md`](docs/code-review-pr-6.md). The opt-in [`auto-merge.yml`](.github/workflows/auto-merge.yml) workflow enables squash auto-merge only when a same-repository PR targeting `main` is labeled `automerge`; GitHub branch protection and required CI checks still control when the merge actually happens.
+
+To validate PR #6 locally, run [`scripts/test_pr6_local.sh`](scripts/test_pr6_local.sh) from the repository root. If the active Python environment is not the repository virtualenv, set `PYTHON_BIN=/absolute/path/to/python`; set `RUN_COVERAGE=1` to run the optional coverage pass.
+
+The reusable `finance-automation-pr-validation` skill standardizes these checks across repositories; its local Manus installation is documented in the [skill usage guide](docs/finance-automation-pr-validation-guide.md). For a repository-independent run, use [`scripts/validate_finance_automation_repo.sh`](scripts/validate_finance_automation_repo.sh) with a target path:
+
+```bash
+PYTHON_BIN=/absolute/path/to/python \
+  bash scripts/validate_finance_automation_repo.sh /absolute/path/to/other-repository
+```
+
+The skill’s [usage guide](docs/finance-automation-pr-validation-guide.md) documents local, CI, coverage, and cross-repository usage. The [`auto-merge.yml`](.github/workflows/auto-merge.yml) workflow is intentionally opt-in: add the `automerge` label only after review, and GitHub will enable squash auto-merge only after required CI and branch-protection checks pass.
 
 ## Automated test suite
 
@@ -349,7 +368,7 @@ pip install -r requirements-dev.txt
 pytest
 ```
 
-The tests cover label normalization, CSV/JSON loading, metric reports, drift calculations, audit charts, leakage-safe preprocessing, threshold analysis, feature engineering, model pipeline construction, reusable inference predictions, subgroup fairness diagnostics, CLI validation errors, single-class evaluation, unseen categories, constant/missing drift values, and train/predict round trips. Temporary files are created through pytest fixtures, so the suite does not modify repository data.
+The tests cover label normalization, CSV/JSON loading, metric reports, drift calculations, audit charts, leakage-safe preprocessing, threshold analysis, feature engineering, model pipeline construction, reusable inference predictions, subgroup fairness diagnostics, CLI validation errors, single-class evaluation, unseen categories, constant/missing drift values, train/predict round trips, and cross-repository finance validation. Temporary files are created through pytest fixtures, so the suite does not modify repository data.
 
 The repository contains core, edge-case, and subgroup-analysis tests. Run `pytest` to execute all tests.
 
@@ -366,6 +385,10 @@ Coverage files are uploaded as GitHub Actions artifacts for 14 days under a sepa
 ```bash
 pytest --cov=python --cov=modules --cov=ai_engine --cov-branch --cov-report=term-missing --cov-report=xml --cov-report=html
 ```
+
+For another team repository, copy and adapt the [example finance automation release pipeline](examples/ci/finance-automation-release.yml). It validates the code, creates an immutable tarball with a SHA-256 checksum, uploads the artifact, waits for approval in a protected `production` environment, and runs a post-deploy health check. It is stored under `examples/` and is not executed by this repository until explicitly copied into `.github/workflows/` and connected to the target team’s approved deployer.
+
+The controlled production rollout and rollback checklist for PR #6 is documented in the [production release notes](docs/releases/PR-6-production-release-notes.md). The notes distinguish CI readiness from actual deployment and require environment approvals, OIDC or protected secrets, SMTP dry-run validation, and an immutable previous artifact for rollback.
 
 ## Reproducibility and responsible use
 

@@ -1,0 +1,26 @@
+{
+  "transactions_analyzed": 8,
+  "merchant_count": 3,
+  "recurring_payments": [
+    {
+      "merchant": "netflix",
+      "occurrences": 3,
+      "average_amount": 243.33,
+      "average_interval_days": 29.5,
+      "latest_amount": 250.0,
+      "amount_change_ratio": 0.027397,
+      "review_required": false
+    }
+  ],
+  "amount_anomalies": [
+    {
+      "merchant": "migros",
+      "date": "2026-02-03",
+      "amount": 4200.0,
+      "reason": "amount_outlier",
+      "z_score": 1.72
+    }
+  ],
+  "anomaly_count": 1,
+  "policy": "Merchant-level amount and calendar-gap heuristics; flags require human review and are not fraud determinations."
+}
