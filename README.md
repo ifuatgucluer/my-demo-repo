@@ -386,6 +386,10 @@ Coverage files are uploaded as GitHub Actions artifacts for 14 days under a sepa
 pytest --cov=python --cov=modules --cov=ai_engine --cov-branch --cov-report=term-missing --cov-report=xml --cov-report=html
 ```
 
+For another team repository, copy and adapt the [example finance automation release pipeline](examples/ci/finance-automation-release.yml). It validates the code, creates an immutable tarball with a SHA-256 checksum, uploads the artifact, waits for approval in a protected `production` environment, and runs a post-deploy health check. It is stored under `examples/` and is not executed by this repository until explicitly copied into `.github/workflows/` and connected to the target team’s approved deployer.
+
+The controlled production rollout and rollback checklist for PR #6 is documented in the [production release notes](docs/releases/PR-6-production-release-notes.md). The notes distinguish CI readiness from actual deployment and require environment approvals, OIDC or protected secrets, SMTP dry-run validation, and an immutable previous artifact for rollback.
+
 ## Reproducibility and responsible use
 
 All examples use fixed random seeds where supported. Cross-validation is used for model comparison, but the final competition score can differ from local validation because the evaluation labels are hidden. This project is for educational and research use; predictions should not be used as the sole basis for real lending or credit decisions. Review fairness, data quality, and applicable regulations before any real-world deployment.
