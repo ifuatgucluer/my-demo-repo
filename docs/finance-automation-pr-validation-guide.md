@@ -41,6 +41,13 @@ PYTHON_BIN=/absolute/path/to/python \
   /absolute/path/to/other-repository
 ```
 
+Bu repository içindeki aynı akış için `scripts/validate_finance_automation_repo.sh` wrapper’ı da kullanılabilir:
+
+```bash
+PYTHON_BIN=/absolute/path/to/python \
+  bash scripts/validate_finance_automation_repo.sh /absolute/path/to/other-repository
+```
+
 Validator şunları yapar:
 
 1. Repository’de `pytest.ini` veya `tests/` bulunduğunu kontrol eder.
@@ -48,6 +55,8 @@ Validator şunları yapar:
 3. `git diff --check` çalıştırır.
 4. `pytest -q` ile testleri çalıştırır.
 5. `RUN_COVERAGE=1` verilirse ek coverage çalıştırır.
+
+`tests/test_finance_validation_skill.py`, bu generic wrapper’ın geçici ve bağımsız bir Git repository’sinde çalıştığını otomatik olarak test eder. Böylece skill’in yalnızca `my-demo-repo` dosya düzenine bağlı kalmadığı doğrulanır.
 
 ## CI kullanımı
 

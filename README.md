@@ -350,6 +350,15 @@ An example monitor result is available at [`examples/transaction_monitor_sample.
 
 To validate PR #6 locally, run [`scripts/test_pr6_local.sh`](scripts/test_pr6_local.sh) from the repository root. If the active Python environment is not the repository virtualenv, set `PYTHON_BIN=/absolute/path/to/python`; set `RUN_COVERAGE=1` to run the optional coverage pass.
 
+The reusable [`finance-automation-pr-validation` skill](/home/ubuntu/skills/finance-automation-pr-validation/SKILL.md) standardizes these checks across repositories. For a repository-independent run, use [`scripts/validate_finance_automation_repo.sh`](scripts/validate_finance_automation_repo.sh) with a target path:
+
+```bash
+PYTHON_BIN=/absolute/path/to/python \
+  bash scripts/validate_finance_automation_repo.sh /absolute/path/to/other-repository
+```
+
+The skill’s [usage guide](docs/finance-automation-pr-validation-guide.md) documents local, CI, coverage, and cross-repository usage. The [`auto-merge.yml`](.github/workflows/auto-merge.yml) workflow is intentionally opt-in: add the `automerge` label only after review, and GitHub will enable squash auto-merge only after required CI and branch-protection checks pass.
+
 ## Automated test suite
 
 Install development dependencies and run the complete suite:
@@ -359,7 +368,7 @@ pip install -r requirements-dev.txt
 pytest
 ```
 
-The tests cover label normalization, CSV/JSON loading, metric reports, drift calculations, audit charts, leakage-safe preprocessing, threshold analysis, feature engineering, model pipeline construction, reusable inference predictions, subgroup fairness diagnostics, CLI validation errors, single-class evaluation, unseen categories, constant/missing drift values, and train/predict round trips. Temporary files are created through pytest fixtures, so the suite does not modify repository data.
+The tests cover label normalization, CSV/JSON loading, metric reports, drift calculations, audit charts, leakage-safe preprocessing, threshold analysis, feature engineering, model pipeline construction, reusable inference predictions, subgroup fairness diagnostics, CLI validation errors, single-class evaluation, unseen categories, constant/missing drift values, train/predict round trips, and cross-repository finance validation. Temporary files are created through pytest fixtures, so the suite does not modify repository data.
 
 The repository contains core, edge-case, and subgroup-analysis tests. Run `pytest` to execute all tests.
 
