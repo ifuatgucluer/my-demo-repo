@@ -43,6 +43,11 @@ jobs:
           --cov-report=xml:coverage.xml
           --cov-report=html:htmlcov
 
+      - name: Run PR local validation script
+        env:
+          PYTHON_BIN: python
+        run: bash scripts/test_pr6_local.sh
+
       - name: Upload coverage reports
         if: always()
         uses: actions/upload-artifact@v4
