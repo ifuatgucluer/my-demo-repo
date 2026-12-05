@@ -350,7 +350,7 @@ An example monitor result is available at [`examples/transaction_monitor_sample.
 
 To validate PR #6 locally, run [`scripts/test_pr6_local.sh`](scripts/test_pr6_local.sh) from the repository root. If the active Python environment is not the repository virtualenv, set `PYTHON_BIN=/absolute/path/to/python`; set `RUN_COVERAGE=1` to run the optional coverage pass.
 
-The reusable [`finance-automation-pr-validation` skill](/home/ubuntu/skills/finance-automation-pr-validation/SKILL.md) standardizes these checks across repositories. For a repository-independent run, use [`scripts/validate_finance_automation_repo.sh`](scripts/validate_finance_automation_repo.sh) with a target path:
+The reusable `finance-automation-pr-validation` skill standardizes these checks across repositories; its local Manus installation is documented in the [skill usage guide](docs/finance-automation-pr-validation-guide.md). For a repository-independent run, use [`scripts/validate_finance_automation_repo.sh`](scripts/validate_finance_automation_repo.sh) with a target path:
 
 ```bash
 PYTHON_BIN=/absolute/path/to/python \
