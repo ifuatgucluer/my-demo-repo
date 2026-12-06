@@ -18,6 +18,9 @@ Bu sürüm haftalık finans raporlamasını ve işlem izleme çıktısını otom
 - PR #6 yerel validation betiği.
 - `finance-automation-pr-validation` skill’i ve cross-repository unit testi.
 - Opt-in, `automerge` etiketli PR’lar için squash auto-merge workflow’u.
+- Yerel `act` doğrulama scripti ve yalnız validation job’ını çalıştıran örnek komut.
+- Production health check ve opsiyonel failure webhook alert entegrasyonu.
+- Kullanıcı odaklı [production rollback runbook](../runbooks/production-rollback.md).
 
 ## Doğrulama
 
@@ -27,6 +30,14 @@ Bu sürüm haftalık finans raporlamasını ve işlem izleme çıktısını otom
 - Bağımsız fixture repository’de generic validator: `1 passed`.
 - Skill validation: `Skill is valid!`.
 - Örnek monitor JSON sözleşmesi doğrulandı.
+
+Örnek release workflow’unu production deploy etmeden yerelde doğrulamak için Docker ve `act` kurulu bir makinede:
+
+```bash
+ACT_BIN=act bash scripts/validate_release_workflow_act.sh
+```
+
+Bu komut yalnızca `validate` job’ını çalıştırır. Production deploy job’ı ve failure webhook’u gerçek endpoint olmadan çalıştırılmaz.
 
 ## Production ön koşulları
 
@@ -62,4 +73,5 @@ Bu sürüm haftalık finans raporlamasını ve işlem izleme çıktısını otom
 - Sandbox kalıcı cron daemon’ı veya gerçek SMTP teslimi sağlamaz.
 - Monitor sonuçları kural tabanlı inceleme sinyalidir; fraud tespiti değildir.
 - Örnek release workflow’undaki deploy komutu hedef ekibin platformuna göre doldurulmalıdır; örnek dosya tek başına deployment yapmaz.
+- Alert webhook’u opsiyoneldir; `ALERT_WEBHOOK_URL` GitHub Environment secret olarak sağlanmadan dış bildirim gönderilmez.
 - Production’da aylık gelir, enflasyon ve mevsimsellik varsayımları finans sorumlusu tarafından onaylanmalıdır.

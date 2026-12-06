@@ -390,6 +390,14 @@ For another team repository, copy and adapt the [example finance automation rele
 
 The controlled production rollout and rollback checklist for PR #6 is documented in the [production release notes](docs/releases/PR-6-production-release-notes.md). The notes distinguish CI readiness from actual deployment and require environment approvals, OIDC or protected secrets, SMTP dry-run validation, and an immutable previous artifact for rollback.
 
+To validate the example release workflow locally with [act](https://github.com/nektos/act), Docker must be running and `act` must be installed:
+
+```bash
+ACT_BIN=act bash scripts/validate_release_workflow_act.sh
+```
+
+This executes only the `validate` job; it does not deploy production. The example pipeline also includes an optional failure webhook alert and the reusable [`production_health_check.sh`](examples/monitoring/production_health_check.sh) script. For operators, the short [production rollback runbook](docs/runbooks/production-rollback.md) covers stop, checksum, redeploy, health check, cron re-enable, and incident recording steps.
+
 ## Reproducibility and responsible use
 
 All examples use fixed random seeds where supported. Cross-validation is used for model comparison, but the final competition score can differ from local validation because the evaluation labels are hidden. This project is for educational and research use; predictions should not be used as the sole basis for real lending or credit decisions. Review fairness, data quality, and applicable regulations before any real-world deployment.

@@ -119,9 +119,29 @@ jobs:
       - name: Run post-deploy smoke test
         env:
           PRODUCTION_URL: ${{ vars.PRODUCTION_URL }}
-        run: |
-          test -n "$PRODUCTION_URL"
-          curl --fail --retry 5 --retry-delay 5 "$PRODUCTION_URL/health"
+        run: bash examples/monitoring/production_health_check.sh "$PRODUCTION_URL"
 
       # Rollback is intentionally an operator-approved action in the protected
       # environment. Re-deploy the previous immutable artifact after approval.
+
+  notify-failure:
+    name: Alert on release failure
+    needs: [validate, package, deploy-production]
+    if: >-
+      always() &&
+      (needs.validate.result == 'failure' ||
+      needs.package.result == 'failure' ||
+      needs.deploy-production.result == 'failure')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Send alert to the team's webhook
+        env:
+          ALERT_WEBHOOK_URL: ${{ secrets.ALERT_WEBHOOK_URL }}
+          RELEASE_REF: ${{ github.ref }}
+          RELEASE_SHA: ${{ github.sha }}
+        run: |
+          test -n "$ALERT_WEBHOOK_URL"
+          payload=$(printf '{"text":"Finance automation release failed: ref=%s sha=%s run=%s"}' "$RELEASE_REF" "$RELEASE_SHA" "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID")
+          curl --fail-with-body --silent --show-error \
+            -X POST -H 'Content-Type: application/json' \
+            --data "$payload" "$ALERT_WEBHOOK_URL"
