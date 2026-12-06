@@ -106,3 +106,36 @@ def test_release_workflow_monitoring_and_runbook_are_integrated() -> None:
     assert dashboard["title"] == "Finance Automation Production Health"
     panel_titles = {panel["title"] for panel in dashboard["panels"]}
     assert {"Last health check", "Checks and failures", "Failure ratio (1h)"} <= panel_titles
+
+
+def test_monitoring_simulator_emits_alert_states_and_presentation_script_exists(tmp_path: Path) -> None:
+    output = tmp_path / "monitoring-simulation.json"
+    result = subprocess.run(
+        [
+            PYTHON,
+            "scripts/simulate_monitoring_alerts.py",
+            "--status",
+            "0",
+            "--duration",
+            "3.5",
+            "--failures",
+            "2",
+            "--total",
+            "4",
+            "--output",
+            str(output),
+        ],
+        cwd=REPO_ROOT,
+        check=True,
+        text=True,
+        capture_output=True,
+    )
+    result_data = json.loads(output.read_text(encoding="utf-8"))
+    assert json.loads(result.stdout)["alerts"] == result_data["alerts"]
+    assert result_data["alerts"] == {
+        "FinanceAutomationHealthCheckFailed": True,
+        "FinanceAutomationHealthCheckSlow": True,
+    }
+    presentation = Path("docs/finance-automation-architecture-presentation.md").read_text(encoding="utf-8")
+    assert "## Slayt 7 — Release pipeline" in presentation
+    assert "## Slayt 9 — Rollback ve chaos dry-run" in presentation

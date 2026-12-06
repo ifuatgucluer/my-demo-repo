@@ -2,6 +2,8 @@
 
 Bu belge PR #6 kapsamındaki haftalık finans otomasyonu, rollback tatbikatı, monitoring ve CI/CD süreçlerinin tek sayfalık operasyon özetidir.
 
+Alert durumlarını dış servise bağlanmadan simüle etmek için `scripts/simulate_monitoring_alerts.py`, mimariyi ekip toplantısında anlatmak için `docs/finance-automation-architecture-presentation.md` kullanılabilir.
+
 ## 1. Kapsam
 
 PR #6 şu akışları birleştirir:
