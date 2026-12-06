@@ -104,4 +104,5 @@ def test_release_workflow_monitoring_and_runbook_are_integrated() -> None:
     assert "FinanceAutomationHealthCheckFailed" in alerts
     assert "finance_automation_health_status" in alerts
     assert dashboard["title"] == "Finance Automation Production Health"
-    assert len(dashboard["panels"]) >= 3
+    panel_titles = {panel["title"] for panel in dashboard["panels"]}
+    assert {"Last health check", "Checks and failures", "Failure ratio (1h)"} <= panel_titles

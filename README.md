@@ -402,6 +402,8 @@ The health check can write Prometheus textfile metrics with `METRICS_FILE=/var/l
 
 The [PR #6 integration suite](tests/test_pr6_integration.py) covers the dry-run rollback failure path, successful and failed health checks, Prometheus metric files, alert wiring, Grafana dashboard structure, and runbook/pipeline integration. It runs automatically through the existing CI pytest job.
 
+The complete [PR #6 integration, monitoring and auto-merge summary](docs/pr-6-integration-monitoring-summary.md) documents the test layers, metric contract, Grafana panel recommendations, auto-merge safety model, and production rollback references.
+
 ## Reproducibility and responsible use
 
 All examples use fixed random seeds where supported. Cross-validation is used for model comparison, but the final competition score can differ from local validation because the evaluation labels are hidden. This project is for educational and research use; predictions should not be used as the sole basis for real lending or credit decisions. Review fairness, data quality, and applicable regulations before any real-world deployment.
