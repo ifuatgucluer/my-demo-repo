@@ -21,15 +21,28 @@ Bu sürüm haftalık finans raporlamasını ve işlem izleme çıktısını otom
 - Yerel `act` doğrulama scripti ve yalnız validation job’ını çalıştıran örnek komut.
 - Production health check ve opsiyonel failure webhook alert entegrasyonu.
 - Kullanıcı odaklı [production rollback runbook](../runbooks/production-rollback.md).
+- Dry-run rollback tatbikatı ve Prometheus/Grafana metrik örnekleri.
+- PR #6 değişikliklerini uçtan uca doğrulayan integration test suite’i.
 
 ## Doğrulama
 
-- `82 passed`.
+- `86 passed`.
 - `bash -n scripts/install_weekly_expense_cron.sh`.
 - `git diff --check`.
 - Bağımsız fixture repository’de generic validator: `1 passed`.
 - Skill validation: `Skill is valid!`.
 - Örnek monitor JSON sözleşmesi doğrulandı.
+- Rollback dry-run, health success/failure metrics, alert wiring, dashboard ve runbook entegrasyonu test edildi.
+
+Health check, `METRICS_FILE` verildiğinde Prometheus textfile collector formatında status, duration, failure ve timestamp metrikleri üretir. `examples/monitoring/prometheus.yml`, `finance-automation-alerts.yml` ve Grafana dashboard örneği bu metrikleri izlemek için eklenmiştir.
+
+Rollback adımlarını production’a dokunmadan simüle etmek için:
+
+```bash
+bash scripts/simulate_production_rollback.sh --fail-at health-check
+```
+
+Bu tatbikat yalnızca audit log üretir; deployment, cron, database, SMTP veya webhook işlemi yapmaz.
 
 Örnek release workflow’unu production deploy etmeden yerelde doğrulamak için Docker ve `act` kurulu bir makinede:
 

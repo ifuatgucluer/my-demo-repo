@@ -398,6 +398,10 @@ ACT_BIN=act bash scripts/validate_release_workflow_act.sh
 
 This executes only the `validate` job; it does not deploy production. The example pipeline also includes an optional failure webhook alert and the reusable [`production_health_check.sh`](examples/monitoring/production_health_check.sh) script. For operators, the short [production rollback runbook](docs/runbooks/production-rollback.md) covers stop, checksum, redeploy, health check, cron re-enable, and incident recording steps.
 
+The health check can write Prometheus textfile metrics with `METRICS_FILE=/var/lib/node_exporter/textfile_collector/finance_automation.prom`; sample [Prometheus scrape configuration](examples/monitoring/prometheus.yml), [alert rules](examples/monitoring/finance-automation-alerts.yml), and [Grafana dashboard](examples/monitoring/grafana-finance-automation-dashboard.json) are included. To rehearse rollback without touching production, run [`scripts/simulate_production_rollback.sh`](scripts/simulate_production_rollback.sh) in its default dry-run mode.
+
+The [PR #6 integration suite](tests/test_pr6_integration.py) covers the dry-run rollback failure path, successful and failed health checks, Prometheus metric files, alert wiring, Grafana dashboard structure, and runbook/pipeline integration. It runs automatically through the existing CI pytest job.
+
 ## Reproducibility and responsible use
 
 All examples use fixed random seeds where supported. Cross-validation is used for model comparison, but the final competition score can differ from local validation because the evaluation labels are hidden. This project is for educational and research use; predictions should not be used as the sole basis for real lending or credit decisions. Review fairness, data quality, and applicable regulations before any real-world deployment.

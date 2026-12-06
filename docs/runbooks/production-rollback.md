@@ -36,6 +36,18 @@ Fraud veya finansal zarar şüphesinde önce job’ı durdurun ve sorumlu finans
 7. **Cron’u kontrollü biçimde açın:** İlk çalışmayı log ile izleyin; aynı raporun iki kez üretilmediğini ve lock dosyasının temizlendiğini kontrol edin.
 8. **Olayı kaydedin:** Etkilenen release SHA’sı, başlangıç/bitiş zamanı, hata mesajı, rollback SHA’sı ve alınan aksiyonları incident kaydına ekleyin.
 
+## Güvenli rollback tatbikatı
+
+Runbook’u gerçek production’a dokunmadan simüle etmek için:
+
+```bash
+bash scripts/simulate_production_rollback.sh \
+  --fail-at health-check \
+  --audit-file /tmp/finance-rollback-drill.log
+```
+
+Script varsayılan olarak yalnızca dry-run yapar; deployment, cron, database, SMTP veya webhook çağrısı gerçekleştirmez. `--fail-at` ile `stop-job`, `verify-checksum`, `redeploy-previous`, `health-check` veya `reenable-cron` adımlarından birinde kontrollü hata simüle edilebilir. Audit dosyasını tatbikat kaydına ekleyin.
+
 ## Sonrasında
 
 - Failed release’i yeniden etkinleştirmeyin; önce kök neden analizi ve test ekleyin.

@@ -14,6 +14,7 @@ echo "[1/4] Python: $PYTHON_BIN"
 echo "[2/4] Shell syntax and whitespace"
 bash -n scripts/install_weekly_expense_cron.sh
 bash -n scripts/validate_release_workflow_act.sh
+bash -n scripts/simulate_production_rollback.sh
 bash -n examples/monitoring/production_health_check.sh
 git diff --check
 
