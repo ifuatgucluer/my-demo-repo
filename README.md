@@ -408,6 +408,8 @@ The complete [PR #6 integration, monitoring and auto-merge summary](docs/pr-6-in
 
 To simulate Grafana/Prometheus alert states without network access, run [`scripts/simulate_monitoring_alerts.py`](scripts/simulate_monitoring_alerts.py). The complete 12-slide architecture walkthrough is available as a [presentation script](docs/finance-automation-architecture-presentation.md), including the reusable skill, release pipeline, rollback, monitoring, and auto-merge bootstrap sequence. The detailed slide-by-slide critique and go/no-go checklist are in the [architecture presentation review](docs/finance-automation-architecture-review.md).
 
+The full field-level explanation and content snapshot for the PR #6 maintainer approval dry-run JSON, together with the Python 3.10 regression scenarios in [`tests/test_python_compatibility.py`](tests/test_python_compatibility.py), is available in the [dry-run and compatibility test details](docs/pr-6-dry-run-and-python-compatibility-details.md).
+
 ## Reproducibility and responsible use
 
 All examples use fixed random seeds where supported. Cross-validation is used for model comparison, but the final competition score can differ from local validation because the evaluation labels are hidden. This project is for educational and research use; predictions should not be used as the sole basis for real lending or credit decisions. Review fairness, data quality, and applicable regulations before any real-world deployment.
