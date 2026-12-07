@@ -44,7 +44,7 @@ Bu akış, hedef repository’deki pytest projesini ve mevcut cron installer’l
 - Release workflow’un alert ve health-check scriptiyle bağlantısı.
 - Prometheus rules, Grafana dashboard ve rollback runbook sözleşmesi.
 
-Beklenen güncel sonuç: `86 passed`.
+Beklenen güncel sonuç: `87 passed`; Python 3.10 CI uyumluluğu için CSV/JSON’dan gelen `object`, `string` ve `category` sütunları categorical pipeline’a açıkça dahil edilir. Bu regresyonu [`tests/test_python_compatibility.py`](../tests/test_python_compatibility.py) doğrular.
 
 ## 3. Monitoring kurulumu
 
@@ -103,6 +103,25 @@ Bu ek metric’ler mevcut shell script tarafından üretilmez; dashboard’a ekl
 5. GitHub squash auto-merge’i uygun zamanda çalıştırmalı.
 
 Workflow otomatik olarak her PR’ı birleştirmez. PR #6 için etiketi eklemeden önce review, test ve production release notes kontrolleri tamamlanmalıdır.
+
+### Main branch bootstrap sırası
+
+`pull_request_target` workflow’u yalnızca default branch’teki trusted workflow dosyasını kullanmalıdır. Bu nedenle PR #6’nın kendi head branch’indeki `auto-merge.yml` dosyası PR #6’yı kendi kendine merge edemez. Güvenli entegrasyon sırası şöyledir: önce yalnızca `.github/workflows/auto-merge.yml` içeren küçük bir bootstrap PR oluşturun veya dosyayı zaten trusted olan bir maintainer’ın `main` branch’ine eklemesini sağlayın; workflow permissions ve same-repository/main/`automerge` koşullarını inceleyin; bağımsız maintainer approval alın; required checks geçtikten sonra guarded merge helper ile bootstrap PR’ı squash merge edin; GitHub Actions sayfasında workflow’un `main` branch’ten yüklendiğini doğrulayın; branch protection ve required approvals ayarlarını değiştirmeden gelecekte review sonrası `automerge` etiketi kullanın.
+
+PR #6 için bu bootstrap tamamlanmış sayılmaz; gerçek maintainer approval, tüm required checks ve workflow’un `main` üzerinde görünür olması birlikte sağlanmalıdır.
+
+### Approval dry-run JSON
+
+Gerçek review göndermeden kontrol mantığını çalıştırmak için:
+
+```bash
+python3 scripts/simulate_pr6_maintainer_approval.py \
+  --pr 6 \
+  --repo ifuatgucluer/my-demo-repo \
+  --output docs/pr-6-maintainer-approval-dry-run.json
+```
+
+Rapor, varsayımsal approval ile gerçek GitHub approval’ı birbirinden ayırır; her CI check’in sonucunu, `automerge` etiketini, base branch’i ve `autoMergeRequest` durumunu kaydeder. Ayrıntılı alan açıklamaları [`docs/pr-6-maintainer-approval-dry-run.md`](pr-6-maintainer-approval-dry-run.md) içindedir. Rapor üretimi review, label, auto-merge veya merge işlemi yapmaz.
 
 ## 6. Production ve rollback
 

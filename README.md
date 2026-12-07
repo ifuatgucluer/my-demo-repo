@@ -359,6 +359,8 @@ PYTHON_BIN=/absolute/path/to/python \
 
 The skill’s [usage guide](docs/finance-automation-pr-validation-guide.md) documents local, CI, coverage, and cross-repository usage. The [`auto-merge.yml`](.github/workflows/auto-merge.yml) workflow is intentionally opt-in: add the `automerge` label only after review, and GitHub will enable squash auto-merge only after required CI and branch-protection checks pass.
 
+For the initial bootstrap, merge a small workflow-only PR into the trusted default `main` branch, or have an already trusted maintainer add `.github/workflows/auto-merge.yml` to `main`. Then verify the workflow is loaded from `main`, preserve required approvals and status checks, and use the `automerge` label only after independent review. A PR cannot use a workflow that exists only in its own head branch to merge itself. The complete sequence is documented in [`docs/pr-6-integration-monitoring-summary.md`](docs/pr-6-integration-monitoring-summary.md).
+
 ## Automated test suite
 
 Install development dependencies and run the complete suite:

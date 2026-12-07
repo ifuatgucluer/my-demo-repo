@@ -22,7 +22,7 @@ from sklearn.preprocessing import OneHotEncoder, StandardScaler
 
 
 def make_pipeline(X: pd.DataFrame) -> Pipeline:
-    categorical = X.select_dtypes(include=["str", "category"]).columns.tolist()
+    categorical = X.select_dtypes(include=["object", "string", "category"]).columns.tolist()
     numeric = [column for column in X.columns if column not in categorical]
     transformer = ColumnTransformer(
         [

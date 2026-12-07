@@ -22,7 +22,8 @@ from sklearn.preprocessing import OneHotEncoder, StandardScaler
 
 
 def make_preprocessor(X: pd.DataFrame) -> ColumnTransformer:
-    categorical = X.select_dtypes(include=["str", "category"]).columns.tolist()
+    # ``object`` is the stable dtype for CSV-loaded strings across pandas versions.
+    categorical = X.select_dtypes(include=["object", "string", "category"]).columns.tolist()
     numeric = [column for column in X.columns if column not in categorical]
 
     return ColumnTransformer(

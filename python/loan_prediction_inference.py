@@ -27,7 +27,8 @@ from sklearn.preprocessing import OneHotEncoder, StandardScaler
 
 
 def build_pipeline(X: pd.DataFrame) -> Pipeline:
-    categorical = X.select_dtypes(include=["str", "category"]).columns.tolist()
+    # CSV/JSON inputs commonly expose text as object dtype on older pandas.
+    categorical = X.select_dtypes(include=["object", "string", "category"]).columns.tolist()
     numeric = [column for column in X.columns if column not in categorical]
     transformer = ColumnTransformer(
         [
