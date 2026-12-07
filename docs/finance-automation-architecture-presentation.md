@@ -58,11 +58,11 @@
 
 **Ekran metni:** Opt-in label + same repository + main + required checks.
 
-**Konuşmacı notu:** Auto-merge workflow’u tüm PR’ları otomatik birleştirmez. Aynı repository’den gelen, `main` hedefli ve manuel `automerge` etiketi verilen PR’larda GitHub’ın required checks ve branch protection kuralları geçildikten sonra squash merge’i etkinleştirir. PR review onayı ve etiketleme ayrı bir insan onayıdır.
+**Konuşmacı notu:** Auto-merge workflow’u tüm PR’ları otomatik birleştirmez. Aynı repository’den gelen, `main` hedefli ve manuel `automerge` etiketi verilen PR’larda GitHub’ın required checks ve branch protection kuralları geçildikten sonra squash merge’i etkinleştirir. Workflow’un önce default `main` branch’ine ulaşması gerekir; PR kendi head branch’indeki workflow ile kendisini merge edemez. PR yazarı kendi PR’ını approve edemediği için bağımsız maintainer onayı gerekir. Acil olmayan manuel alternatif, checks doğrulandıktan sonra `scripts/prepare_pr6_merge.sh` aracını açık confirmation değişkeniyle çalıştırmaktır.
 
 ## Slayt 11 — Test ve kanıt
 
-**Ekran metni:** Integration suite · 86 passed · act validation · audit logs.
+**Ekran metni:** Integration suite · 87 passed · act validation · audit logs.
 
 **Konuşmacı notu:** Entegrasyon suite’i rollback failure path’i, health success/failure metrikleri, alert wiring, Grafana dosyası ve runbook bağlantılarını kontrol eder. Yerel `act` komutu yalnız validation job’ını çalıştırır; production deployment yapmaz.
 

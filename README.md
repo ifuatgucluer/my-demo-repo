@@ -402,9 +402,9 @@ The health check can write Prometheus textfile metrics with `METRICS_FILE=/var/l
 
 The [PR #6 integration suite](tests/test_pr6_integration.py) covers the dry-run rollback failure path, successful and failed health checks, Prometheus metric files, alert wiring, Grafana dashboard structure, and runbook/pipeline integration. It runs automatically through the existing CI pytest job.
 
-The complete [PR #6 integration, monitoring and auto-merge summary](docs/pr-6-integration-monitoring-summary.md) documents the test layers, metric contract, Grafana panel recommendations, auto-merge safety model, and production rollback references.
+The complete [PR #6 integration, monitoring and auto-merge summary](docs/pr-6-integration-monitoring-summary.md) documents the test layers, metric contract, Grafana panel recommendations, auto-merge safety model, and production rollback references. For a guarded manual merge path, run [`scripts/prepare_pr6_merge.sh`](scripts/prepare_pr6_merge.sh): it is dry-run by default and requires visible checks, an independent maintainer approval, and an explicit confirmation string before squashing. The workflow must first reach the default `main` branch; a PR cannot use a workflow that exists only in its own head branch to merge itself.
 
-To simulate Grafana/Prometheus alert states without network access, run [`scripts/simulate_monitoring_alerts.py`](scripts/simulate_monitoring_alerts.py). The complete architecture walkthrough is available as a [presentation script](docs/finance-automation-architecture-presentation.md).
+To simulate Grafana/Prometheus alert states without network access, run [`scripts/simulate_monitoring_alerts.py`](scripts/simulate_monitoring_alerts.py). The complete 12-slide architecture walkthrough is available as a [presentation script](docs/finance-automation-architecture-presentation.md), including the reusable skill, release pipeline, rollback, monitoring, and auto-merge bootstrap sequence.
 
 ## Reproducibility and responsible use
 
