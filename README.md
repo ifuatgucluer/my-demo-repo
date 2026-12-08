@@ -410,6 +410,8 @@ To simulate Grafana/Prometheus alert states without network access, run [`script
 
 The full field-level explanation and content snapshot for the PR #6 maintainer approval dry-run JSON, together with the Python 3.10 regression scenarios in [`tests/test_python_compatibility.py`](tests/test_python_compatibility.py), is available in the [dry-run and compatibility test details](docs/pr-6-dry-run-and-python-compatibility-details.md).
 
+Production artifact security, checksum and protected-environment policy, categorical conversion performance analysis, and the approval-gated `main` bootstrap workflow are documented in [PR #6 production readiness and bootstrap](docs/pr-6-production-readiness-and-bootstrap.md). A non-active workflow template is available at [`examples/ci/auto-merge-bootstrap.yml`](examples/ci/auto-merge-bootstrap.yml); it must reach `.github/workflows/auto-merge.yml` through a separately reviewed bootstrap change on `main`.
+
 ## Reproducibility and responsible use
 
 All examples use fixed random seeds where supported. Cross-validation is used for model comparison, but the final competition score can differ from local validation because the evaluation labels are hidden. This project is for educational and research use; predictions should not be used as the sole basis for real lending or credit decisions. Review fairness, data quality, and applicable regulations before any real-world deployment.
