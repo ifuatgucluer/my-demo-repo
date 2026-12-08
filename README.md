@@ -324,10 +324,12 @@ python python/ai_monthly_budget_forecast.py \
   --report reports/expense_categories.json \
   --monthly-income 42000 \
   --savings-target 0.10 \
+  --annual-inflation-rate 0.30 \
+  --seasonality-indices '{"04":1.00,"12":1.20}' \
   --output reports/next_month_budget_forecast.json
 ```
 
-The email utility attaches the category report, forecast JSON, and chart. It reads SMTP settings from protected environment variables and supports a safe dry run:
+The model converts the annual inflation assumption to a monthly compound factor and applies the next month’s `MM` seasonality index. The email utility attaches the category report, forecast JSON, and chart. It reads SMTP settings from protected environment variables and supports a safe dry run:
 
 ```bash
 python python/send_monthly_expense_email.py \
@@ -338,7 +340,26 @@ python python/send_monthly_expense_email.py \
   --dry-run
 ```
 
-An installation template is provided at [`cron/monthly_expense_report.cron`](cron/monthly_expense_report.cron). It runs on the first day of each month at 08:00, uses `flock` to prevent overlap, and must be adapted with absolute paths and a protected `.env` file before installing via `crontab`. No email is sent during development or tests.
+An installation template is provided at [`cron/monthly_expense_report.cron`](cron/monthly_expense_report.cron). It runs on the first day of each month at 08:00, uses `flock` to prevent overlap, and reads `ANNUAL_INFLATION_RATE` and JSON `SEASONALITY_INDICES` from a protected `.env` file. It must be adapted with absolute paths before installing via `crontab`. No email is sent during development or tests.
+
+On a persistent Linux host, [`scripts/install_monthly_expense_cron.sh`](scripts/install_monthly_expense_cron.sh) validates the virtualenv and required environment variables before installing or replacing this job. The current Manus sandbox is not a durable scheduler, so the installer is not executed here.
+
+For a lighter weekly snapshot, [`cron/weekly_expense_report.cron`](cron/weekly_expense_report.cron) runs every Monday at 08:00, performs the separate `daily_transaction_monitor.py` operation for amount anomalies and recurring payments, and writes isolated artifacts under `reports/weekly/`. Install it on a persistent host with [`scripts/install_weekly_expense_cron.sh`](scripts/install_weekly_expense_cron.sh); it uses a separate lock and log so it does not collide with the monthly forecast job.
+
+An example monitor result is available at [`examples/transaction_monitor_sample.json`](examples/transaction_monitor_sample.json). The PR review is recorded in [`docs/code-review-pr-6.md`](docs/code-review-pr-6.md). The opt-in [`auto-merge.yml`](.github/workflows/auto-merge.yml) workflow enables squash auto-merge only when a same-repository PR targeting `main` is labeled `automerge`; GitHub branch protection and required CI checks still control when the merge actually happens.
+
+To validate PR #6 locally, run [`scripts/test_pr6_local.sh`](scripts/test_pr6_local.sh) from the repository root. If the active Python environment is not the repository virtualenv, set `PYTHON_BIN=/absolute/path/to/python`; set `RUN_COVERAGE=1` to run the optional coverage pass.
+
+The reusable `finance-automation-pr-validation` skill standardizes these checks across repositories; its local Manus installation is documented in the [skill usage guide](docs/finance-automation-pr-validation-guide.md). For a repository-independent run, use [`scripts/validate_finance_automation_repo.sh`](scripts/validate_finance_automation_repo.sh) with a target path:
+
+```bash
+PYTHON_BIN=/absolute/path/to/python \
+  bash scripts/validate_finance_automation_repo.sh /absolute/path/to/other-repository
+```
+
+The skill’s [usage guide](docs/finance-automation-pr-validation-guide.md) documents local, CI, coverage, and cross-repository usage. The [`auto-merge.yml`](.github/workflows/auto-merge.yml) workflow is intentionally opt-in: add the `automerge` label only after review, and GitHub will enable squash auto-merge only after required CI and branch-protection checks pass.
+
+For the initial bootstrap, merge a small workflow-only PR into the trusted default `main` branch, or have an already trusted maintainer add `.github/workflows/auto-merge.yml` to `main`. Then verify the workflow is loaded from `main`, preserve required approvals and status checks, and use the `automerge` label only after independent review. A PR cannot use a workflow that exists only in its own head branch to merge itself. The complete sequence is documented in [`docs/pr-6-integration-monitoring-summary.md`](docs/pr-6-integration-monitoring-summary.md).
 
 ## Automated test suite
 
@@ -349,7 +370,7 @@ pip install -r requirements-dev.txt
 pytest
 ```
 
-The tests cover label normalization, CSV/JSON loading, metric reports, drift calculations, audit charts, leakage-safe preprocessing, threshold analysis, feature engineering, model pipeline construction, reusable inference predictions, subgroup fairness diagnostics, CLI validation errors, single-class evaluation, unseen categories, constant/missing drift values, and train/predict round trips. Temporary files are created through pytest fixtures, so the suite does not modify repository data.
+The tests cover label normalization, CSV/JSON loading, metric reports, drift calculations, audit charts, leakage-safe preprocessing, threshold analysis, feature engineering, model pipeline construction, reusable inference predictions, subgroup fairness diagnostics, CLI validation errors, single-class evaluation, unseen categories, constant/missing drift values, train/predict round trips, and cross-repository finance validation. Temporary files are created through pytest fixtures, so the suite does not modify repository data.
 
 The repository contains core, edge-case, and subgroup-analysis tests. Run `pytest` to execute all tests.
 
@@ -366,6 +387,38 @@ Coverage files are uploaded as GitHub Actions artifacts for 14 days under a sepa
 ```bash
 pytest --cov=python --cov=modules --cov=ai_engine --cov-branch --cov-report=term-missing --cov-report=xml --cov-report=html
 ```
+
+For another team repository, copy and adapt the [example finance automation release pipeline](examples/ci/finance-automation-release.yml). It validates the code, creates an immutable tarball with a SHA-256 checksum, uploads the artifact, waits for approval in a protected `production` environment, and runs a post-deploy health check. It is stored under `examples/` and is not executed by this repository until explicitly copied into `.github/workflows/` and connected to the target team’s approved deployer.
+
+The controlled production rollout and rollback checklist for PR #6 is documented in the [production release notes](docs/releases/PR-6-production-release-notes.md). The notes distinguish CI readiness from actual deployment and require environment approvals, OIDC or protected secrets, SMTP dry-run validation, and an immutable previous artifact for rollback.
+
+To validate the example release workflow locally with [act](https://github.com/nektos/act), Docker must be running and `act` must be installed:
+
+```bash
+ACT_BIN=act bash scripts/validate_release_workflow_act.sh
+```
+
+This executes only the `validate` job; it does not deploy production. The example pipeline also includes an optional failure webhook alert and the reusable [`production_health_check.sh`](examples/monitoring/production_health_check.sh) script. For operators, the short [production rollback runbook](docs/runbooks/production-rollback.md) covers stop, checksum, redeploy, health check, cron re-enable, and incident recording steps.
+
+The health check can write Prometheus textfile metrics with `METRICS_FILE=/var/lib/node_exporter/textfile_collector/finance_automation.prom`; sample [Prometheus scrape configuration](examples/monitoring/prometheus.yml), [alert rules](examples/monitoring/finance-automation-alerts.yml), and [Grafana dashboard](examples/monitoring/grafana-finance-automation-dashboard.json) are included. To rehearse rollback without touching production, run [`scripts/simulate_production_rollback.sh`](scripts/simulate_production_rollback.sh) in its default dry-run mode.
+
+The [PR #6 integration suite](tests/test_pr6_integration.py) covers the dry-run rollback failure path, successful and failed health checks, Prometheus metric files, alert wiring, Grafana dashboard structure, and runbook/pipeline integration. It runs automatically through the existing CI pytest job.
+
+The complete [PR #6 integration, monitoring and auto-merge summary](docs/pr-6-integration-monitoring-summary.md) documents the test layers, metric contract, Grafana panel recommendations, auto-merge safety model, and production rollback references. For a guarded manual merge path, run [`scripts/prepare_pr6_merge.sh`](scripts/prepare_pr6_merge.sh): it is dry-run by default and requires visible checks, an independent maintainer approval, and an explicit confirmation string before squashing. The workflow must first reach the default `main` branch; a PR cannot use a workflow that exists only in its own head branch to merge itself. The read-only [`simulate_pr6_maintainer_approval.py`](scripts/simulate_pr6_maintainer_approval.py) script evaluates a hypothetical independent approval without submitting a review or changing GitHub state.
+
+To simulate Grafana/Prometheus alert states without network access, run [`scripts/simulate_monitoring_alerts.py`](scripts/simulate_monitoring_alerts.py). The complete 12-slide architecture walkthrough is available as a [presentation script](docs/finance-automation-architecture-presentation.md), including the reusable skill, release pipeline, rollback, monitoring, and auto-merge bootstrap sequence. The detailed slide-by-slide critique and go/no-go checklist are in the [architecture presentation review](docs/finance-automation-architecture-review.md).
+
+The full field-level explanation and content snapshot for the PR #6 maintainer approval dry-run JSON, together with the Python 3.10 regression scenarios in [`tests/test_python_compatibility.py`](tests/test_python_compatibility.py), is available in the [dry-run and compatibility test details](docs/pr-6-dry-run-and-python-compatibility-details.md).
+
+Production artifact security, checksum and protected-environment policy, categorical conversion performance analysis, and the approval-gated `main` bootstrap workflow are documented in [PR #6 production readiness and bootstrap](docs/pr-6-production-readiness-and-bootstrap.md). A non-active workflow template is available at [`examples/ci/auto-merge-bootstrap.yml`](examples/ci/auto-merge-bootstrap.yml); it must reach `.github/workflows/auto-merge.yml` through a separately reviewed bootstrap change on `main`.
+
+The guarded [`configure_pr6_branch_protection.sh`](scripts/configure_pr6_branch_protection.sh) script prints the required checks and review rules by default; set `APPLY_BRANCH_PROTECTION=1` only from an explicitly authorized maintainer session after reviewing its payload. The [categorical benchmark guide](docs/categorical-benchmark-guide.md) explains the `pytest-benchmark` profiles and metrics, and the [production environment and secrets guide](docs/production-environment-and-secrets.md) covers protected reviewers, OIDC, environment variables, secrets, and post-setup verification.
+
+To create a visual interpretation from a `pytest-benchmark --benchmark-json` file, run [`scripts/analyze_categorical_benchmark.py`](scripts/analyze_categorical_benchmark.py); it writes a PNG chart and Markdown analysis under `reports/categorical-benchmark/`. The example AWS OIDC release workflow is [`examples/ci/aws-oidc-release.yml`](examples/ci/aws-oidc-release.yml), with its IAM trust and environment setup documented in the [AWS OIDC release guide](docs/aws-oidc-release-guide.md).
+
+The sample skill invocation contract is [`finance-automation-pr-validation-invocation.json`](examples/skill/finance-automation-pr-validation-invocation.json). High-cardinality categorical memory recommendations, including sparse `float32` encoder settings, are in [categorical sparse memory optimization](docs/categorical-sparse-memory-optimization.md). The example [Finance Skill Dry-Run Validation workflow](examples/ci/finance-skill-dry-run-validation.yml) runs the read-only validator in CI after the team’s approved skill provisioning step.
+
+The field-by-field explanation of the skill references, invocation payload, `loan_prediction_error_analysis.py` and inference encoder changes, CI workflow steps, and generated validation artifact is in [finance skill, sparse encoder and CI details](docs/finance-skill-invocation-encoder-ci-details.md).
 
 ## Reproducibility and responsible use
 

@@ -1,0 +1,65 @@
+# Example only: copy to .github/workflows/ after review.
+name: Finance Skill Dry-Run Validation
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate-finance-skill-dry-run:
+    name: Validate finance skill without side effects
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements-dev.txt
+
+      - name: Install validation dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements-dev.txt
+
+      - name: Install or provision finance validation skill
+        run: |
+          # Replace this with the team's approved skill installation mechanism.
+          # The command must create /home/ubuntu/skills/finance-automation-pr-validation
+          # or set SKILL_PATH to the provisioned path.
+          test -f "$SKILL_PATH/SKILL.md"
+        env:
+          SKILL_PATH: /home/ubuntu/skills/finance-automation-pr-validation
+
+      - name: Run read-only skill validation
+        env:
+          PYTHON_BIN: python
+          SKILL_PATH: /home/ubuntu/skills/finance-automation-pr-validation
+        run: |
+          bash scripts/validate_finance_skill_dry_run.sh \
+            examples/skill/finance-automation-pr-validation-invocation.json
+
+      - name: Assert no production mutation commands are enabled
+        run: |
+          ! grep -RIn --exclude-dir=.git \
+            'APPLY_BRANCH_PROTECTION=1' \
+            scripts/validate_finance_skill_dry_run.sh
+
+      - name: Upload validation report if present
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: finance-skill-dry-run-validation
+          path: |
+            /tmp/finance-skill-validation-report.json
+          if-no-files-found: ignore
+          retention-days: 7

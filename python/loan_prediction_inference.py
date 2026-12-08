@@ -18,6 +18,7 @@ import json
 from pathlib import Path
 
 import joblib
+import numpy as np
 import pandas as pd
 from sklearn.compose import ColumnTransformer
 from sklearn.impute import SimpleImputer
@@ -27,12 +28,13 @@ from sklearn.preprocessing import OneHotEncoder, StandardScaler
 
 
 def build_pipeline(X: pd.DataFrame) -> Pipeline:
-    categorical = X.select_dtypes(include=["str", "category"]).columns.tolist()
+    # CSV/JSON inputs commonly expose text as object dtype on older pandas.
+    categorical = X.select_dtypes(include=["object", "string", "category"]).columns.tolist()
     numeric = [column for column in X.columns if column not in categorical]
     transformer = ColumnTransformer(
         [
             ("numeric", Pipeline([("imputer", SimpleImputer(strategy="median")), ("scale", StandardScaler())]), numeric),
-            ("categorical", Pipeline([("imputer", SimpleImputer(strategy="most_frequent")), ("encode", OneHotEncoder(handle_unknown="ignore"))]), categorical),
+            ("categorical", Pipeline([("imputer", SimpleImputer(strategy="most_frequent")), ("encode", OneHotEncoder(handle_unknown="ignore", sparse_output=True, dtype=np.float32))]), categorical),
         ],
         remainder="drop",
     )

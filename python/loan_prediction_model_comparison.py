@@ -10,6 +10,7 @@ from __future__ import annotations
 import argparse
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 from sklearn.compose import ColumnTransformer
 from sklearn.ensemble import RandomForestClassifier, HistGradientBoostingClassifier
@@ -22,7 +23,8 @@ from sklearn.preprocessing import OneHotEncoder, StandardScaler
 
 
 def make_preprocessor(X: pd.DataFrame) -> ColumnTransformer:
-    categorical = X.select_dtypes(include=["str", "category"]).columns.tolist()
+    # ``object`` is the stable dtype for CSV-loaded strings across pandas versions.
+    categorical = X.select_dtypes(include=["object", "string", "category"]).columns.tolist()
     numeric = [column for column in X.columns if column not in categorical]
 
     return ColumnTransformer(
@@ -42,7 +44,7 @@ def make_preprocessor(X: pd.DataFrame) -> ColumnTransformer:
                 Pipeline(
                     [
                         ("imputer", SimpleImputer(strategy="most_frequent")),
-                        ("encoder", OneHotEncoder(handle_unknown="ignore")),
+                        ("encoder", OneHotEncoder(handle_unknown="ignore", sparse_output=True, dtype=np.float32)),
                     ]
                 ),
                 categorical,

@@ -39,6 +39,7 @@ def main() -> None:
     parser.add_argument("--chart")
     parser.add_argument("--recipient", default=os.getenv("REPORT_EMAIL_TO"))
     parser.add_argument("--subject", default="Monthly expense report")
+    parser.add_argument("--attachment", action="append", default=[], help="Additional file to attach; may be repeated")
     parser.add_argument("--dry-run", action="store_true", help="Build and validate the email without connecting to SMTP")
     args = parser.parse_args()
     if not args.recipient:
@@ -48,6 +49,7 @@ def main() -> None:
         attachments.append(Path(args.forecast))
     if args.chart:
         attachments.append(Path(args.chart))
+    attachments.extend(Path(path) for path in args.attachment)
     missing = [str(path) for path in attachments if not path.exists()]
     if missing:
         raise SystemExit(f"Attachment does not exist: {', '.join(missing)}")

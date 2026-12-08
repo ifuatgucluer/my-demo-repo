@@ -65,12 +65,12 @@ def feature_engineer(df: pd.DataFrame) -> pd.DataFrame:
 
 
 def prep(X: pd.DataFrame) -> ColumnTransformer:
-    categorical = X.select_dtypes(include=["str", "category"]).columns.tolist()
+    categorical = X.select_dtypes(include=["object", "string", "category"]).columns.tolist()
     numeric = [c for c in X.columns if c not in categorical]
     return ColumnTransformer(
         [
             ("num", Pipeline([("impute", SimpleImputer(strategy="median")), ("scale", StandardScaler())]), numeric),
-            ("cat", Pipeline([("impute", SimpleImputer(strategy="most_frequent")), ("onehot", OneHotEncoder(handle_unknown="ignore"))]), categorical),
+            ("cat", Pipeline([("impute", SimpleImputer(strategy="most_frequent")), ("onehot", OneHotEncoder(handle_unknown="ignore", sparse_output=True, dtype=np.float32))]), categorical),
         ],
         remainder="drop",
     )

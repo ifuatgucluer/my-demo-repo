@@ -1,0 +1,25 @@
+{
+  "skill": "finance-automation-pr-validation",
+  "operation": "validate",
+  "repository": ".",
+  "python_bin": "python3",
+  "dry_run": true,
+  "checks": {
+    "skill_structure": true,
+    "release_merge_references": true,
+    "branch_protection_payload": true,
+    "production_environment_docs": true,
+    "oidc_workflow_template": true,
+    "categorical_benchmark_docs": true
+  },
+  "expected_side_effects": {
+    "github_settings_changed": false,
+    "environment_created": false,
+    "secrets_written": false,
+    "deployment_started": false,
+    "auto_merge_enabled": false
+  },
+  "artifacts": {
+    "dry_run_report": "/tmp/finance-skill-validation-report.json"
+  }
+}

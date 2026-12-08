@@ -1,0 +1,22 @@
+groups:
+  - name: finance-automation-health
+    rules:
+      - alert: FinanceAutomationHealthCheckFailed
+        expr: finance_automation_health_status == 0
+        for: 2m
+        labels:
+          severity: critical
+          service: finance-automation
+        annotations:
+          summary: "Finance automation health check failed"
+          description: "The production health endpoint has failed for more than two minutes. Pause the cron and follow the rollback runbook."
+
+      - alert: FinanceAutomationHealthCheckSlow
+        expr: finance_automation_health_check_duration_seconds > 2
+        for: 5m
+        labels:
+          severity: warning
+          service: finance-automation
+        annotations:
+          summary: "Finance automation health check is slow"
+          description: "Health checks are taking more than two seconds; investigate before the next scheduled report."
