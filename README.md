@@ -416,6 +416,8 @@ The guarded [`configure_pr6_branch_protection.sh`](scripts/configure_pr6_branch_
 
 To create a visual interpretation from a `pytest-benchmark --benchmark-json` file, run [`scripts/analyze_categorical_benchmark.py`](scripts/analyze_categorical_benchmark.py); it writes a PNG chart and Markdown analysis under `reports/categorical-benchmark/`. The example AWS OIDC release workflow is [`examples/ci/aws-oidc-release.yml`](examples/ci/aws-oidc-release.yml), with its IAM trust and environment setup documented in the [AWS OIDC release guide](docs/aws-oidc-release-guide.md).
 
+The sample skill invocation contract is [`finance-automation-pr-validation-invocation.json`](examples/skill/finance-automation-pr-validation-invocation.json). High-cardinality categorical memory recommendations, including sparse `float32` encoder settings, are in [categorical sparse memory optimization](docs/categorical-sparse-memory-optimization.md). The example [Finance Skill Dry-Run Validation workflow](examples/ci/finance-skill-dry-run-validation.yml) runs the read-only validator in CI after the team’s approved skill provisioning step.
+
 ## Reproducibility and responsible use
 
 All examples use fixed random seeds where supported. Cross-validation is used for model comparison, but the final competition score can differ from local validation because the evaluation labels are hidden. This project is for educational and research use; predictions should not be used as the sole basis for real lending or credit decisions. Review fairness, data quality, and applicable regulations before any real-world deployment.

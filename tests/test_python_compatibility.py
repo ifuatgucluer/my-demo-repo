@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import pandas as pd
+import numpy as np
 from sklearn.linear_model import LogisticRegression
 
 import loan_prediction_error_analysis as error_analysis
@@ -54,5 +55,14 @@ def test_model_comparison_pipelines_fit_csv_like_object_data() -> None:
 
 def test_logistic_regression_remains_the_inference_classifier() -> None:
     X = sample_features()
-    classifier = inference.build_pipeline(X).named_steps["classifier"]
+    pipeline = inference.build_pipeline(X)
+    classifier = pipeline.named_steps["classifier"]
     assert isinstance(classifier, LogisticRegression)
+
+
+def test_inference_encoder_keeps_sparse_float32_output() -> None:
+    X = sample_features()
+    pipeline = inference.build_pipeline(X)
+    encoder = pipeline.named_steps["preprocess"].transformers[1][1].named_steps["encode"]
+    assert encoder.sparse_output is True
+    assert encoder.dtype == np.float32

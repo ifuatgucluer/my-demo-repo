@@ -27,7 +27,7 @@ def make_pipeline(X: pd.DataFrame) -> Pipeline:
     transformer = ColumnTransformer(
         [
             ("numeric", Pipeline([("imputer", SimpleImputer(strategy="median")), ("scale", StandardScaler())]), numeric),
-            ("categorical", Pipeline([("imputer", SimpleImputer(strategy="most_frequent")), ("encode", OneHotEncoder(handle_unknown="ignore"))]), categorical),
+            ("categorical", Pipeline([("imputer", SimpleImputer(strategy="most_frequent")), ("encode", OneHotEncoder(handle_unknown="ignore", sparse_output=True, dtype=np.float32))]), categorical),
         ],
         remainder="drop",
     )
