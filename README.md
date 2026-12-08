@@ -418,6 +418,8 @@ To create a visual interpretation from a `pytest-benchmark --benchmark-json` fil
 
 The sample skill invocation contract is [`finance-automation-pr-validation-invocation.json`](examples/skill/finance-automation-pr-validation-invocation.json). High-cardinality categorical memory recommendations, including sparse `float32` encoder settings, are in [categorical sparse memory optimization](docs/categorical-sparse-memory-optimization.md). The example [Finance Skill Dry-Run Validation workflow](examples/ci/finance-skill-dry-run-validation.yml) runs the read-only validator in CI after the team’s approved skill provisioning step.
 
+The field-by-field explanation of the skill references, invocation payload, `loan_prediction_error_analysis.py` and inference encoder changes, CI workflow steps, and generated validation artifact is in [finance skill, sparse encoder and CI details](docs/finance-skill-invocation-encoder-ci-details.md).
+
 ## Reproducibility and responsible use
 
 All examples use fixed random seeds where supported. Cross-validation is used for model comparison, but the final competition score can differ from local validation because the evaluation labels are hidden. This project is for educational and research use; predictions should not be used as the sole basis for real lending or credit decisions. Review fairness, data quality, and applicable regulations before any real-world deployment.
