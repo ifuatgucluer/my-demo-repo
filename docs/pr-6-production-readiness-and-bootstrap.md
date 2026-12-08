@@ -19,6 +19,8 @@ Bu belge üç konuyu birlikte tanımlar: PR #6 dry-run JSON raporunun production
 9. **Başarısızlık politikası:** JSON parse edilemezse, checksum eşleşmezse, gerçek approval yoksa veya required check başarısızsa pipeline fail-closed davranmalıdır.
 10. **Audit:** Artifact üretimi, approval, environment approval, merge ve deploy olayları GitHub audit log ve release kaydında ilişkilendirilmelidir.
 
+Branch protection payload’ını değiştirmeden görmek için [`scripts/configure_pr6_branch_protection.sh`](../scripts/configure_pr6_branch_protection.sh) varsayılan dry-run modunda çalıştırılabilir. Betik şu kuralları önerir: strict required checks olarak `Python 3.10`, `Python 3.11` ve `Python 3.12`; en az bir approving review; stale review dismissal; code-owner review; son push için approval; admin enforcement; linear history; force-push ve branch deletion yasağı; conversation resolution zorunluluğu. `APPLY_BRANCH_PROTECTION=1` yalnız bağımsız maintainer tarafından payload incelendikten sonra kullanılmalıdır.
+
 ### Önerilen production akışı
 
 `read-only simulation → schema validation → secret scan → checksum → artifact upload → independent review → protected environment approval → deploy → health check`.

@@ -412,6 +412,8 @@ The full field-level explanation and content snapshot for the PR #6 maintainer a
 
 Production artifact security, checksum and protected-environment policy, categorical conversion performance analysis, and the approval-gated `main` bootstrap workflow are documented in [PR #6 production readiness and bootstrap](docs/pr-6-production-readiness-and-bootstrap.md). A non-active workflow template is available at [`examples/ci/auto-merge-bootstrap.yml`](examples/ci/auto-merge-bootstrap.yml); it must reach `.github/workflows/auto-merge.yml` through a separately reviewed bootstrap change on `main`.
 
+The guarded [`configure_pr6_branch_protection.sh`](scripts/configure_pr6_branch_protection.sh) script prints the required checks and review rules by default; set `APPLY_BRANCH_PROTECTION=1` only from an explicitly authorized maintainer session after reviewing its payload. The [categorical benchmark guide](docs/categorical-benchmark-guide.md) explains the `pytest-benchmark` profiles and metrics, and the [production environment and secrets guide](docs/production-environment-and-secrets.md) covers protected reviewers, OIDC, environment variables, secrets, and post-setup verification.
+
 ## Reproducibility and responsible use
 
 All examples use fixed random seeds where supported. Cross-validation is used for model comparison, but the final competition score can differ from local validation because the evaluation labels are hidden. This project is for educational and research use; predictions should not be used as the sole basis for real lending or credit decisions. Review fairness, data quality, and applicable regulations before any real-world deployment.
