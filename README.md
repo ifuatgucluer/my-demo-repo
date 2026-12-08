@@ -414,6 +414,8 @@ Production artifact security, checksum and protected-environment policy, categor
 
 The guarded [`configure_pr6_branch_protection.sh`](scripts/configure_pr6_branch_protection.sh) script prints the required checks and review rules by default; set `APPLY_BRANCH_PROTECTION=1` only from an explicitly authorized maintainer session after reviewing its payload. The [categorical benchmark guide](docs/categorical-benchmark-guide.md) explains the `pytest-benchmark` profiles and metrics, and the [production environment and secrets guide](docs/production-environment-and-secrets.md) covers protected reviewers, OIDC, environment variables, secrets, and post-setup verification.
 
+To create a visual interpretation from a `pytest-benchmark --benchmark-json` file, run [`scripts/analyze_categorical_benchmark.py`](scripts/analyze_categorical_benchmark.py); it writes a PNG chart and Markdown analysis under `reports/categorical-benchmark/`. The example AWS OIDC release workflow is [`examples/ci/aws-oidc-release.yml`](examples/ci/aws-oidc-release.yml), with its IAM trust and environment setup documented in the [AWS OIDC release guide](docs/aws-oidc-release-guide.md).
+
 ## Reproducibility and responsible use
 
 All examples use fixed random seeds where supported. Cross-validation is used for model comparison, but the final competition score can differ from local validation because the evaluation labels are hidden. This project is for educational and research use; predictions should not be used as the sole basis for real lending or credit decisions. Review fairness, data quality, and applicable regulations before any real-world deployment.
