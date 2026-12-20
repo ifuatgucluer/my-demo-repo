@@ -43,6 +43,14 @@ jobs:
             --report reports/categorical-benchmark/sparse-memory-comparison.json \
             --minimum-reduction-ratio 100
 
+      - name: Compare CSR, COO, and CSC formats
+        run: |
+          python scripts/benchmark_sparse_formats.py \
+            --rows 10000 \
+            --categories 1000 \
+            --repeats 100 \
+            --output reports/categorical-benchmark/sparse-format-comparison.json
+
       - name: Publish benchmark summary
         if: always()
         run: |
@@ -61,6 +69,24 @@ jobs:
           print(f"- Sparse float32: `{data['sparse_float32_bytes']:,}` bytes")
           print(f"- Dense float64: `{data['dense_float64_bytes']:,}` bytes")
           print(f"- Reduction: `{data['dense_float64_to_sparse_reduction_ratio']:.2f}x`")
+
+          format_path = Path("reports/categorical-benchmark/sparse-format-comparison.json")
+          print("\n## CSR / COO / CSC comparison")
+          if not format_path.exists():
+              print("\nFormat comparison report was not generated.")
+          else:
+              formats = json.loads(format_path.read_text(encoding="utf-8"))["formats"]
+              print("\n| Format | Total bytes | Memory vs CSR | Matvec mean | Matvec vs CSR |")
+              print("|---|---:|---:|---:|---:|")
+              for name in ("csr", "coo", "csc"):
+                  item = formats[name]
+                  print(
+                      f"| {name.upper()} | {item['total_bytes']:,} | "
+                      f"{item['memory_ratio_vs_csr']:.3f}x | "
+                      f"{item['matvec_mean_ms']:.5f} ms | "
+                      f"{item['matvec_ratio_vs_csr']:.3f}x |"
+                  )
+              print("\nTiming values are profile-specific; sub-ms measurements are noise-sensitive and are not a universal format decision.")
           PY
 
       - name: Upload benchmark artifact
@@ -68,6 +94,8 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: sparse-memory-benchmark
-          path: reports/categorical-benchmark/sparse-memory-comparison.json
+          path: |
+            reports/categorical-benchmark/sparse-memory-comparison.json
+            reports/categorical-benchmark/sparse-format-comparison.json
           if-no-files-found: warn
           retention-days: 7

@@ -1,0 +1,70 @@
+{
+  "rows": 10000,
+  "categories": 1000,
+  "repeats": 100,
+  "profile": "one-hot high-cardinality",
+  "formats": {
+    "csr": {
+      "shape": [
+        10000,
+        1000
+      ],
+      "nnz": 10000,
+      "density": 0.001,
+      "component_bytes": {
+        "data": 40000,
+        "indices_or_row": 40000,
+        "indptr_or_col": 40004
+      },
+      "total_bytes": 120004,
+      "data_itemsize": 4,
+      "index_itemsize": 4,
+      "matvec_mean_ms": 0.026810789999999994,
+      "memory_ratio_vs_csr": 1.0,
+      "matvec_ratio_vs_csr": 1.0
+    },
+    "coo": {
+      "shape": [
+        10000,
+        1000
+      ],
+      "nnz": 10000,
+      "density": 0.001,
+      "component_bytes": {
+        "data": 40000,
+        "indices_or_row": 40000,
+        "indptr_or_col": 40000
+      },
+      "total_bytes": 120000,
+      "data_itemsize": 4,
+      "index_itemsize": 4,
+      "matvec_mean_ms": 0.023438669999999995,
+      "memory_ratio_vs_csr": 0.9999666677777408,
+      "matvec_ratio_vs_csr": 0.8742252652756596
+    },
+    "csc": {
+      "shape": [
+        10000,
+        1000
+      ],
+      "nnz": 10000,
+      "density": 0.001,
+      "component_bytes": {
+        "data": 40000,
+        "indices_or_row": 40000,
+        "indptr_or_col": 4004
+      },
+      "total_bytes": 84004,
+      "data_itemsize": 4,
+      "index_itemsize": 4,
+      "matvec_mean_ms": 0.020195880000000003,
+      "memory_ratio_vs_csr": 0.7000099996666778,
+      "matvec_ratio_vs_csr": 0.7532743346988287
+    }
+  },
+  "interpretation": {
+    "csr": "best default for row slicing and row-oriented model pipelines",
+    "coo": "construction-friendly triplets; convert before repeated arithmetic",
+    "csc": "column-oriented operations and column slicing; indptr scales with columns"
+  }
+}
