@@ -165,3 +165,12 @@ Validator artık bu yolu gerçekten JSON raporuyla doldurur. `VALIDATION_REPORT`
 ```
 
 Bu artifact yalnız validation kanıtıdır. Branch protection değişikliği, Environment kurulumu, secret yazımı, production deployment veya auto-merge işlemi başlatmaz.
+
+
+## e6de22f CI ve memory benchmark sonuçları
+
+`e6de22fb0b86fdaa2ce64618125c1a503830ef3d` commit’i için [GitHub Actions run 48128172711](https://github.com/ifuatgucluer/my-demo-repo/actions/runs/48128172711) Python 3.10, 3.11 ve 3.12 matrislerinin tamamında başarılıdır. Ayrıntılı job bağlantıları, validation artifact şeması ve ölçülmüş sparse/dense karşılaştırması [`docs/e6de22f-ci-and-memory-report.md`](e6de22f-ci-and-memory-report.md) içinde tutulur.
+
+High-cardinality karşılaştırmada `10.000 x 1.000` encoded matris ve `%0,1` density kullanıldı. Sparse `float32` CSR çıktısı `120.004` byte, dense `float64` çıktı `80.000.000` byte ölçüldü. Bu profil için dense `float64` belleğine göre yaklaşık `666,6x` azaltma elde edildi. Sonuç yalnız encoder matrisini kapsar; RSS peak ve estimator iç kopyaları ayrıca izlenmelidir.
+
+Gerçek dry-run artifact’i [`reports/finance-skill-validation-report.json`](../reports/finance-skill-validation-report.json) dosyasındadır. `result` değeri `passed`, tüm yapısal kontroller `true` ve tüm yan etki bayrakları `false`’tur.

@@ -427,3 +427,6 @@ All examples use fixed random seeds where supported. Cross-validation is used fo
 ## License
 
 Unless a separate license is added, the code is provided for educational use in this repository. Review the competition's dataset and usage terms before redistributing data or submitting results.
+
+
+The measured [e6de22f CI and sparse memory report](docs/e6de22f-ci-and-memory-report.md) records the successful Python 3.10/3.11/3.12 run, the validation artifact schema, and the high-cardinality dense-versus-sparse result. The reproducible benchmark is [`scripts/benchmark_sparse_memory.py`](scripts/benchmark_sparse_memory.py), and its generated result is [`reports/categorical-benchmark/sparse-memory-comparison.json`](reports/categorical-benchmark/sparse-memory-comparison.json). The committed read-only validation artifact is [`reports/finance-skill-validation-report.json`](reports/finance-skill-validation-report.json).

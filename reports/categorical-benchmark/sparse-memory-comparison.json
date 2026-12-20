@@ -1,0 +1,15 @@
+{
+  "rows": 10000,
+  "categories": 1000,
+  "shape": [
+    10000,
+    1000
+  ],
+  "nnz": 10000,
+  "density": 0.001,
+  "sparse_float32_bytes": 120004,
+  "dense_float64_bytes": 80000000,
+  "dense_float32_theoretical_bytes": 40000000,
+  "sparse_vs_dense_float64_ratio": 0.00150005,
+  "dense_float64_to_sparse_reduction_ratio": 666.6444451851605
+}
