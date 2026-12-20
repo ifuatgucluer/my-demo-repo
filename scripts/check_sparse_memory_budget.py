@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import sys
 from pathlib import Path
 
@@ -16,8 +17,19 @@ REQUIRED_FIELDS = {
     "categories": int,
     "nnz": int,
     "density": float,
+    "dense_elements": int,
+    "sparse_data_bytes": int,
+    "sparse_indices_bytes": int,
+    "sparse_indptr_bytes": int,
+    "sparse_metadata_bytes": int,
     "sparse_float32_bytes": int,
     "dense_float64_bytes": int,
+    "dense_float32_theoretical_bytes": int,
+    "sparse_data_itemsize": int,
+    "sparse_indices_itemsize": int,
+    "sparse_indptr_itemsize": int,
+    "dense_float64_itemsize": int,
+    "dense_float32_itemsize": int,
     "dense_float64_to_sparse_reduction_ratio": float,
 }
 
@@ -40,12 +52,32 @@ def load_report(path: Path) -> dict[str, object]:
         raise ValueError("density must be within (0, 1]")
     if report["dense_float64_bytes"] <= report["sparse_float32_bytes"]:
         raise ValueError("dense float64 output must exceed the sparse output")
+    for field in ("density", "dense_float64_to_sparse_reduction_ratio"):
+        if not math.isfinite(float(report[field])):
+            raise ValueError(f"{field} must be finite")
+    component_total = (
+        report["sparse_data_bytes"]
+        + report["sparse_indices_bytes"]
+        + report["sparse_indptr_bytes"]
+    )
+    if component_total != report["sparse_float32_bytes"]:
+        raise ValueError("sparse component bytes do not equal sparse_float32_bytes")
+    if report["sparse_metadata_bytes"] != (
+        report["sparse_indices_bytes"] + report["sparse_indptr_bytes"]
+    ):
+        raise ValueError("sparse_metadata_bytes does not match indices plus indptr")
+    if report["dense_elements"] * report["dense_float64_itemsize"] != report["dense_float64_bytes"]:
+        raise ValueError("dense float64 byte formula does not match the report")
+    if report["dense_elements"] * report["dense_float32_itemsize"] != report["dense_float32_theoretical_bytes"]:
+        raise ValueError("dense float32 theoretical byte formula does not match the report")
     return report
 
 
 def evaluate(report: dict[str, object], minimum_ratio: float) -> list[str]:
     problems: list[str] = []
     ratio = float(report["dense_float64_to_sparse_reduction_ratio"])
+    if not math.isfinite(ratio):
+        problems.append("reduction ratio must be finite")
     if ratio < minimum_ratio:
         problems.append(
             f"reduction ratio {ratio:.2f}x is below the {minimum_ratio:.2f}x budget"

@@ -96,3 +96,23 @@ def test_gate_rejects_unreadable_json(tmp_path: Path) -> None:
 
     assert result.returncode == 2
     assert "invalid report" in result.stderr
+
+
+def test_gate_rejects_non_finite_reduction_ratio(tmp_path: Path) -> None:
+    report = write_report(
+        tmp_path / "nan-ratio.json", dense_float64_to_sparse_reduction_ratio=float("nan")
+    )
+
+    result = run_gate(report)
+
+    assert result.returncode == 2
+    assert "dense_float64_to_sparse_reduction_ratio must be finite" in result.stderr
+
+
+def test_gate_rejects_inconsistent_sparse_components(tmp_path: Path) -> None:
+    report = write_report(tmp_path / "bad-components.json", sparse_data_bytes=40_001)
+
+    result = run_gate(report)
+
+    assert result.returncode == 2
+    assert "sparse component bytes do not equal sparse_float32_bytes" in result.stderr
