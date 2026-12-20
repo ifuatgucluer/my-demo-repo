@@ -1,0 +1,147 @@
+# Example only: copy to the target team's .github/workflows/ directory.
+# It is intentionally kept under examples/ and is not executed by this repository.
+name: Finance Automation Release
+
+on:
+  push:
+    tags: ["v*.*.*"]
+  workflow_dispatch:
+    inputs:
+      deploy_production:
+        description: "Deploy the selected commit to the protected production environment"
+        required: true
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+concurrency:
+  group: finance-automation-release-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  PYTHON_VERSION: "3.12"
+  ARTIFACT_NAME: finance-automation-${{ github.sha }}
+
+jobs:
+  validate:
+    name: Validate and test
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+          cache-dependency-path: requirements-dev.txt
+
+      - name: Install dependencies
+        run: python -m pip install --upgrade pip && python -m pip install -r requirements-dev.txt
+
+      - name: Run reusable finance validation
+        run: bash scripts/validate_finance_automation_repo.sh .
+
+      - name: Run coverage
+        run: >-
+          python -m pytest --cov=python --cov-branch
+          --cov-report=term-missing --cov-report=xml:coverage.xml
+
+      - name: Upload coverage
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-${{ github.sha }}
+          path: coverage.xml
+          if-no-files-found: error
+
+  package:
+    name: Build immutable release artifact
+    needs: validate
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Create release bundle and checksum
+        run: |
+          mkdir -p dist
+          tar --exclude=.git --exclude=dist -czf "dist/${ARTIFACT_NAME}.tar.gz" .
+          sha256sum "dist/${ARTIFACT_NAME}.tar.gz" > "dist/${ARTIFACT_NAME}.sha256"
+
+      - name: Upload release artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ env.ARTIFACT_NAME }}
+          path: dist/
+          if-no-files-found: error
+          retention-days: 30
+
+  deploy-production:
+    name: Deploy to protected production
+    needs: package
+    if: >-
+      (startsWith(github.ref, 'refs/tags/v') ||
+      github.event.inputs.deploy_production == 'true') &&
+      github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+      url: ${{ vars.PRODUCTION_URL }}
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Download immutable artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: ${{ env.ARTIFACT_NAME }}
+          path: dist
+
+      - name: Verify artifact checksum
+        run: sha256sum --check "dist/${ARTIFACT_NAME}.sha256"
+
+      - name: Deploy with target team's OIDC-aware deployer
+        env:
+          DEPLOY_ROLE: ${{ vars.PRODUCTION_DEPLOY_ROLE }}
+          PRODUCTION_URL: ${{ vars.PRODUCTION_URL }}
+        run: |
+          # Replace this placeholder with the target team's cloud deploy command.
+          # Keep credentials in GitHub Environment secrets or OIDC; never commit them.
+          test -n "$DEPLOY_ROLE"
+          test -n "$PRODUCTION_URL"
+          echo "Deploy ${ARTIFACT_NAME}.tar.gz using the team's approved deployer"
+
+      - name: Run post-deploy smoke test
+        env:
+          PRODUCTION_URL: ${{ vars.PRODUCTION_URL }}
+        run: bash examples/monitoring/production_health_check.sh "$PRODUCTION_URL"
+
+      # Rollback is intentionally an operator-approved action in the protected
+      # environment. Re-deploy the previous immutable artifact after approval.
+
+  notify-failure:
+    name: Alert on release failure
+    needs: [validate, package, deploy-production]
+    if: >-
+      always() &&
+      (needs.validate.result == 'failure' ||
+      needs.package.result == 'failure' ||
+      needs.deploy-production.result == 'failure')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Send alert to the team's webhook
+        env:
+          ALERT_WEBHOOK_URL: ${{ secrets.ALERT_WEBHOOK_URL }}
+          RELEASE_REF: ${{ github.ref }}
+          RELEASE_SHA: ${{ github.sha }}
+        run: |
+          test -n "$ALERT_WEBHOOK_URL"
+          payload=$(printf '{"text":"Finance automation release failed: ref=%s sha=%s run=%s"}' "$RELEASE_REF" "$RELEASE_SHA" "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID")
+          curl --fail-with-body --silent --show-error \
+            -X POST -H 'Content-Type: application/json' \
+            --data "$payload" "$ALERT_WEBHOOK_URL"

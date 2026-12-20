@@ -1,0 +1,50 @@
+{
+  "title": "Finance Automation Production Health",
+  "schemaVersion": 39,
+  "version": 2,
+  "refresh": "30s",
+  "panels": [
+    {
+      "type": "stat",
+      "title": "Health status",
+      "gridPos": {"h": 5, "w": 8, "x": 0, "y": 0},
+      "targets": [{"expr": "finance_automation_health_status", "legendFormat": "status"}],
+      "thresholds": {"mode": "absolute", "steps": [{"color": "red", "value": null}, {"color": "green", "value": 1}]}
+    },
+    {
+      "type": "timeseries",
+      "title": "Health check duration",
+      "gridPos": {"h": 8, "w": 16, "x": 8, "y": 0},
+      "targets": [{"expr": "finance_automation_health_check_duration_seconds", "legendFormat": "seconds"}]
+    },
+    {
+      "type": "timeseries",
+      "title": "Health check failures",
+      "gridPos": {"h": 8, "w": 16, "x": 0, "y": 5},
+      "targets": [{"expr": "increase(finance_automation_health_check_failures_total[15m])", "legendFormat": "failures"}]
+    },
+    {
+      "type": "stat",
+      "title": "Last health check",
+      "gridPos": {"h": 5, "w": 8, "x": 16, "y": 8},
+      "targets": [{"expr": "time() - finance_automation_health_check_timestamp_seconds", "legendFormat": "age_seconds"}],
+      "fieldConfig": {"defaults": {"unit": "s"}}
+    },
+    {
+      "type": "timeseries",
+      "title": "Checks and failures",
+      "gridPos": {"h": 8, "w": 16, "x": 0, "y": 13},
+      "targets": [
+        {"expr": "increase(finance_automation_health_check_total[1h])", "legendFormat": "checks"},
+        {"expr": "increase(finance_automation_health_check_failures_total[1h])", "legendFormat": "failures"}
+      ]
+    },
+    {
+      "type": "stat",
+      "title": "Failure ratio (1h)",
+      "gridPos": {"h": 5, "w": 8, "x": 16, "y": 13},
+      "targets": [{"expr": "100 * increase(finance_automation_health_check_failures_total[1h]) / clamp_min(increase(finance_automation_health_check_total[1h]), 1)", "legendFormat": "percent"}],
+      "fieldConfig": {"defaults": {"unit": "percent"}}
+    }
+  ]
+}

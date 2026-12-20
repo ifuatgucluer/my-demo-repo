@@ -1,0 +1,47 @@
+{
+  "mode": "read-only-dry-run",
+  "warning": "No GitHub review, label, auto-merge request, or merge was submitted.",
+  "pull_request": {
+    "number": 6,
+    "state": "OPEN",
+    "base": "main",
+    "head": "feature/weekly-expense-report-automation",
+    "merge_state": "UNSTABLE"
+  },
+  "simulated_review": {
+    "author": "independent-maintainer@example.invalid",
+    "state": "APPROVED",
+    "simulated": true,
+    "submitted_to_github": false
+  },
+  "prerequisites": {
+    "independent_maintainer_approval": true,
+    "actual_github_approval_present": false,
+    "all_required_checks_passed": false,
+    "automerge_label_present": true,
+    "target_is_main": true,
+    "auto_merge_request_present": false
+  },
+  "checks": [
+    {
+      "name": "Python 3.10",
+      "status": "COMPLETED",
+      "conclusion": "FAILURE",
+      "passed": false
+    },
+    {
+      "name": "Python 3.11",
+      "status": "COMPLETED",
+      "conclusion": "SUCCESS",
+      "passed": true
+    },
+    {
+      "name": "Python 3.12",
+      "status": "COMPLETED",
+      "conclusion": "SUCCESS",
+      "passed": true
+    }
+  ],
+  "merge_ready_in_simulation": false,
+  "next_action": "Ask an independent maintainer to approve and rerun checks; then use the guarded merge helper."
+}

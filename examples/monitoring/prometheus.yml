@@ -1,0 +1,17 @@
+# Example Prometheus configuration for a node_exporter textfile collector.
+# Configure node_exporter with --collector.textfile.directory=/var/lib/node_exporter/textfile_collector
+# and copy the health-check metrics file into that directory.
+global:
+  scrape_interval: 30s
+  evaluation_interval: 30s
+
+scrape_configs:
+  - job_name: finance-automation-node
+    static_configs:
+      - targets: ["node-exporter:9100"]
+        labels:
+          service: finance-automation
+          environment: production
+
+rule_files:
+  - /etc/prometheus/finance-automation-alerts.yml

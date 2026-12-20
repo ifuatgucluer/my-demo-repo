@@ -1,0 +1,25 @@
+{
+  "rows": 10000,
+  "categories": 1000,
+  "shape": [
+    10000,
+    1000
+  ],
+  "nnz": 10000,
+  "density": 0.001,
+  "dense_elements": 10000000,
+  "sparse_data_bytes": 40000,
+  "sparse_indices_bytes": 40000,
+  "sparse_indptr_bytes": 40004,
+  "sparse_metadata_bytes": 80004,
+  "sparse_float32_bytes": 120004,
+  "dense_float64_bytes": 80000000,
+  "dense_float32_theoretical_bytes": 40000000,
+  "sparse_data_itemsize": 4,
+  "sparse_indices_itemsize": 4,
+  "sparse_indptr_itemsize": 4,
+  "dense_float64_itemsize": 8,
+  "dense_float32_itemsize": 4,
+  "sparse_vs_dense_float64_ratio": 0.00150005,
+  "dense_float64_to_sparse_reduction_ratio": 666.6444451851605
+}

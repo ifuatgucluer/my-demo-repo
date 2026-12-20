@@ -1,0 +1,23 @@
+{
+  "validation": "finance-automation-pr-validation",
+  "mode": "read-only-dry-run",
+  "timestamp_utc": "2026-12-08T18:13:40.469594+00:00",
+  "skill_path": "/home/ubuntu/skills/finance-automation-pr-validation",
+  "payload_path": "examples/skill/finance-automation-pr-validation-invocation.json",
+  "checks": {
+    "skill_structure": true,
+    "release_merge_references": true,
+    "branch_protection_payload": true,
+    "production_environment_docs": true,
+    "oidc_workflow_template": true,
+    "categorical_benchmark_docs": true
+  },
+  "side_effects": {
+    "github_settings_changed": false,
+    "environment_created": false,
+    "secrets_written": false,
+    "deployment_started": false,
+    "auto_merge_enabled": false
+  },
+  "result": "passed"
+}

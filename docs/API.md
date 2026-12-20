@@ -527,24 +527,31 @@ python python/ai_monthly_budget_forecast.py \
   --report reports/expense_categories.json \
   --monthly-income 42000 \
   --savings-target 0.10 \
+  --annual-inflation-rate 0.30 \
+  --seasonality-indices '{"04":1.00,"12":1.20}' \
   --output reports/next_month_budget_forecast.json
 ```
 
-The report may contain `monthly_totals` directly or categorized transactions with ISO dates; the latter are aggregated automatically. Output includes forecast month, recent history, category forecasts, recommended budgets, volatility buffers, trends, total forecast, spending target, and optimization recommendations. All amounts must use the same currency.
+The report may contain `monthly_totals` directly or categorized transactions with ISO dates; the latter are aggregated automatically. Output includes forecast month, recent history, raw category forecasts, inflation-adjusted forecasts, recommended budgets, volatility buffers, trends, total forecast, spending target, and optimization recommendations. `annual_inflation_rate` must be greater than `-1`; it is converted to a monthly compound factor with `(1 + annual_rate) ** (1/12)`. `seasonality_indices` maps month numbers such as `"04"` or `"12"` to positive multipliers; the next month’s multiplier is applied after the trend forecast. These are explicit assumptions, not observed official inflation or guaranteed seasonal effects.
 
 ---
 
 ## `send_monthly_expense_email.py` and cron template
 
-The email script attaches the generated category report, optional forecast JSON, and optional PNG chart. It uses `SMTP_HOST`, `SMTP_PORT`, `SMTP_USERNAME`, `SMTP_PASSWORD`, `SMTP_USE_SSL`, `REPORT_EMAIL_FROM`, and `REPORT_EMAIL_TO` from the environment. Use `--dry-run` to validate attachments without network access:
+The email script attaches the generated category report, optional forecast JSON, optional PNG chart, and any number of additional files passed with repeatable `--attachment` options. It uses `SMTP_HOST`, `SMTP_PORT`, `SMTP_USERNAME`, `SMTP_PASSWORD`, `SMTP_USE_SSL`, `REPORT_EMAIL_FROM`, and `REPORT_EMAIL_TO` from the environment. Use `--dry-run` to validate attachments without network access:
 
 ```bash
 python python/send_monthly_expense_email.py \
   --report reports/expense_categories.json \
   --forecast reports/next_month_budget_forecast.json \
   --chart reports/monthly_expense_categories.png \
+  --attachment reports/transaction_monitor.json \
   --recipient owner@example.com \
   --dry-run
 ```
 
-`cron/monthly_expense_report.cron` is a deployment template for the first day of each month at 08:00. It uses `flock`, absolute-path placeholders, and a protected `.env` file. It is not installed automatically, and no credentials belong in Git. Sending reports is an external side effect; test with `--dry-run` and validate recipients before installing the cron entry.
+`cron/monthly_expense_report.cron` is a deployment template for the first day of each month at 08:00. It uses `flock`, absolute-path placeholders, and a protected `.env` file containing `ANNUAL_INFLATION_RATE` and `SEASONALITY_INDICES`. It is not installed automatically in the sandbox, and no credentials belong in Git. Sending reports is an external side effect; test with `--dry-run` and validate recipients before installing the cron entry.
+
+On a persistent Linux host, run `scripts/install_monthly_expense_cron.sh /absolute/repo /absolute/repo/.venv/bin/python /absolute/repo/.env` after configuring and protecting `.env`. The installer validates `MONTHLY_INCOME`, `ANNUAL_INFLATION_RATE`, `SEASONALITY_INDICES`, `SMTP_HOST`, and `REPORT_EMAIL_TO`, then replaces only its own marked crontab entry. The sandbox does not provide durable cron execution, so this repository change supplies the deployable setup but does not claim that an email schedule is active here.
+
+The weekly variant runs on Mondays at 08:00, produces `reports/weekly/transaction_monitor.json`, and attaches it with `--attachment`. The opt-in `.github/workflows/auto-merge.yml` workflow enables squash auto-merge only for same-repository PRs targeting `main` that carry the `automerge` label; required status checks and branch protection remain authoritative.
